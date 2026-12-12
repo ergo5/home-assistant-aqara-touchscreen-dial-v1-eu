@@ -1,6 +1,6 @@
 # Home Assistant Aqara Touchscreen Dial V1 EU
 
-Research and development of a local Home Assistant integration for Aqara Touchscreen Dial V1 EU (reported model `lumi.switch.acn053`).
+Research and development of a local Home Assistant integration for the wall-mounted Aqara Touchscreen Dial V1 EU (`DS-K01D`, SKU `AK140EUW01`, Aqara model `lumi.switch.acn053`).
 
 **Status: research only. No installable integration or verified local rotary event support yet.**
 
@@ -10,10 +10,12 @@ Research and development of a local Home Assistant integration for Aqara Touchsc
 - Retain original device firmware.
 - Publish reproducible findings, including negative results.
 
-Matter currently provides limited functionality in the owner's test. The external Zigbee2MQTT converter for Display Switch V1 EU targets a different model and does not establish support for this device.
+The owner's HomeKit Device page shows two switches, six button event entities, and temperature and humidity sensors. It shows no rotary entity. The open research question is whether the dial can expose rotation through another local interface. See the [transport evidence and diagnostic plan](docs/research-handoff.md).
+
+Authorized local reconnaissance (2026-12-12) established the device's exact service surface: only TCP `22350`, `22352`, `46817` and UDP `5353` are open; there is no shell, no LANLink port (`59703` closed) and no local MQTT. The documented LANLink handshake sent to the open ports produced no answer. The existing Home Assistant session on `46817` (encrypted, 60 s poll) is the only authenticated observer; decoding it is the current blocker. Details in the [reconnaissance section](docs/research-handoff.md#local-service-reconnaissance-2026-12-12) and the [field record](research/2026-12-12-service-reconnaissance.md).
 
 ## Start here
-- [Research handoff and source references](docs/research-handoff.md)
+- [Research handoff](docs/research-handoff.md)
 - [Roadmap](ROADMAP.md)
 - [Agent/Codex instructions](AGENTS.md)
 - [Research notes](research/README.md)
