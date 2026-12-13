@@ -14,6 +14,8 @@ The owner's HomeKit Device page shows two switches, six button event entities, a
 
 Authorized local reconnaissance on 2026-12-12 found TCP `22350`, `22352`, and `46817` open. UDP `5353` was open in the tested subset. The standard LANLink port `59703` was closed, and the tested handshake got no response. The `46817` evidence is consistent with the existing HomeKit connection. Aqara's own model catalogue declares no rotation resource for `lumi.switch.acn053`, while the Smart Knob H1 declares nine, which rules out the cloud API route. Rotation literals found in the archived firmware also occur in a knob-less panel image, so they are not model evidence. The planned native-control trial is pending because the dial currently has no assigned Aqara Home target. [Reconnaissance](docs/research-handoff.md#local-service-reconnaissance-2026-12-12), [Official resource lists](research/2026-12-13-aqara-dial-resource-list.md)
 
+A community LANLink test on the China-market dial with firmware `1.2.4_0018` saw no rotary report from the dial itself. One Aqara Zigbee bulb reported level changes attributed to the dial through an M3, including during brief internet outages. This observation covers an already-running hub session. [Community test](docs/research-handoff.md#community-lanlink-rotation-test-2026-12-13)
+
 ## Start here
 - [Research handoff](docs/research-handoff.md)
 - [Roadmap](ROADMAP.md)

@@ -8,6 +8,7 @@
 - [x] Record the owner's HomeKit Device baseline and HA entity inventory. [Issue #2](https://github.com/ergo5/home-assistant-aqara-touchscreen-dial-v1-eu/issues/2)
 - [x] Compare shipped LANLink rotation mappings for the Dial V1 and an Aqara knob with explicit rotation traits. [Transport evidence](docs/research-handoff.md#transport-evidence)
 - [x] Check published integrations and workarounds for the wall-mounted Dial V1. [Ready-made solutions review](docs/research-handoff.md#ready-made-solutions-review-2026-12-13)
+- [x] Record a China-region LANLink rotation test through an M3. One Aqara Zigbee bulb attributed its level changes to the dial during brief WAN outages. The dial itself emitted no rotary report in the test. [Community test](docs/research-handoff.md#community-lanlink-rotation-test-2026-12-13)
 - [ ] Confirm the installed unit's physical SKU and full firmware build. HA shows model `XNMB11LM` and software `1.2.4`. [Issue #1](https://github.com/ergo5/home-assistant-aqara-touchscreen-dial-v1-eu/issues/1)
 - [ ] With owner authorization and a compatible Aqara Home target available for testing, compare idle and rotary actions for a local message that carries direction. The owner confirmed that the dial currently has no assigned target. [Diagnostic plan](docs/research-handoff.md#read-only-diagnostic-plan), [Issue #2](https://github.com/ergo5/home-assistant-aqara-touchscreen-dial-v1-eu/issues/2)
 - [x] Record authorized full TCP and sampled UDP scans and service probes. [Reconnaissance](docs/research-handoff.md#local-service-reconnaissance-2026-12-12)
