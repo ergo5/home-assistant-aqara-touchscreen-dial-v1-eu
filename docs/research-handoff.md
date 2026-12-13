@@ -65,6 +65,33 @@ The community archive's `acn053` release record reports EU firmware `1.2.4_0018`
 
 The inspection locates rotation-related resource strings and internal UI symbols in the archived build. Their use in a network report from this model, and the full build installed on the owner's unit, remain unverified.
 
+#### Non-dial firmware control comparison (2026-12-13)
+
+To check whether the two resource IDs are specific to the Dial V1, the verified Dial V1 image was compared with the archived Panel Switch S100 image at the same archive revision (`5b20215448a7a27270c17bd9a70cf249ebc0f172`). Both LFS objects were downloaded and checked against their `release.json` size and MD5, and against the Git LFS SHA-256 pointer.
+
+| Image | Version / region | Size | MD5 | SHA-256 |
+| --- | --- | ---: | --- | --- |
+| Touchscreen Dial V1 (`lumi.switch.acn053`) | `1.2.4_0018`, EU | `23070824` | `d4d99709d7cb2ef7fd8fad89c52beb30` | `9ae8a299a796651c95a77fffb9965f0f896cb9f8a46c0679bda8634d460d1c39` |
+| Panel Switch S100 (`lumi.switch.acn066`) | `1.2.0_0005`, includes EU | `26695784` | `4ddf4b1b12324ae2f8a4ded04d497a80` | `99744038c09029ea28ac37cef9cd3308512517f8e206704b0d45c83b928df1e1` |
+
+Both images contain a SquashFS filesystem and a `bin/ha_master` binary. In each daemon, `0.24.85` and `0.29.85` occur once in the same kind of null-terminated resource/character-name table; nearby names include `char_RemoteSwitchRotateCurAnglePercent`, `char_RemoteSwitchRotateSumAnglePercent` and corresponding pressed-rotation angle names. This is positive evidence that these strings are part of code or metadata shared across Aqara panel models, rather than a Dial V1-specific implementation. The decimal port strings `22350` and `22352`, and the strings `rotate_angle`, `RotationAngle`, `RotationDirection` and `RotationEvent`, were not found in either extracted `ha_master`.
+
+The archive revision has Smart Knob H1 (`lumi.switch.rkna01`) model and release metadata, but no firmware binary for either listed release (`0.0.0_1420` or `0.0.0_1530`). Therefore this is not the planned known-rotary-device control, and it cannot establish whether the IDs are used by that product. The shared strings also do not prove that the Dial V1 reports them: no checked per-model configuration ties either ID to `acn053`. Continue to treat dial rotation support and the unexplained listeners as unverified. Detailed commands and checksums are in the [control-comparison record](../research/2026-12-13-firmware-control-comparison.md).
+
+### Aqara Open Platform resource catalogue (2026-12-13)
+
+The owner registered a developer account and authorized the project against their own Aqara account for a read-only catalogue lookup on the Europe server. Requests used `query.resource.info`, signed with the documented rule; the `Keyid` must keep its console `K.` prefix, otherwise the platform returns code 106.
+
+| Model | Europe resources |
+| --- | ---: |
+| `lumi.switch.n1aeu1` (Smart Wall Switch H1 EU) | 6 |
+| `lumi.plug.maeu01` (Smart Plug T1 EU) | 11 |
+| `lumi.switch.acn053` (Touchscreen Dial V1) | 0 |
+| `lumi.switch.rkna01` (Smart Knob H1, documented rotation) | 0 |
+| `lumi.gateway.acn012` (Hub M3) | 0 |
+
+Two EU products returned resources, so the call, signature and authorization worked. The empty result for the dial therefore establishes that **the European Open Platform publishes no resource definition for `lumi.switch.acn053`**, not that the device cannot rotate: the Smart Knob H1, whose rotation is documented elsewhere, is missing from the same catalogue, as is the Hub M3. No rotation resource exists to poll or to deliver through message push, so the Aqara cloud API is not a viable route for this integration on an EU account. The China-region catalogue was not queried because project keys are region-scoped. Credentials, tokens and verification codes are excluded by design; the [full record](../research/2026-12-13-aqara-open-api-resource-catalogue.md) lists the method and limits.
+
 ## Read-only diagnostic plan
 
 [Issue #2](https://github.com/ergo5/home-assistant-aqara-touchscreen-dial-v1-eu/issues/2) has a HomeKit entity baseline. The owner confirmed that the dial has no control target assigned in Aqara Home. The native-control trial is pending a compatible target and an authorized observation point. With the current configuration, a turn only tests behaviour in the absence of an assigned target. Device tests, configuration changes and capture on the owner's LAN require authorization.

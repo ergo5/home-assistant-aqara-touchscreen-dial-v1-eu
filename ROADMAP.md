@@ -15,6 +15,8 @@
 - [x] Probe the documented LANLink handshake against the dial's open ports; rule out the stock-integration shortcut. [LANLink probe](docs/research-handoff.md#lanlink-handshake-probe-2026-12-12-continuation)
 - [x] Compare the existing HA session on `46817` with the HomeKit IP response and polling behaviour. [HA session](docs/research-handoff.md#home-assistant-session-status)
 - [x] Inspect the verified OTA archive and locate the two rotation-related resource IDs in `ha_master`. [Offline firmware inspection](docs/research-handoff.md#offline-firmware-inspection-2026-12-13)
+- [x] Compare those IDs against an archived non-dial panel firmware; confirm they also occur in its `ha_master` and record that the known-rotary Smart Knob image is unavailable in this archive revision. [Control comparison](research/2026-12-13-firmware-control-comparison.md)
+- [x] Query the Aqara Open Platform resource catalogue on the Europe server; `acn053` and the documented-rotation `rkna01` both return no resources, closing the cloud-API route. [Resource catalogue lookup](docs/research-handoff.md#aqara-open-platform-resource-catalogue-2026-12-13)
 
 ## Phase 1 — Feasibility
 
