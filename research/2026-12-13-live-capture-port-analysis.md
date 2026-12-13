@@ -2,7 +2,7 @@
 
 ## Scope and safety
 
-The owner asked to continue with offline firmware analysis and bounded, passive captures at the router. Firmware work used the already checksum-verified public OTA image, extracted only under `/tmp`. Captures used the existing router bridge, `tcpdump -p`, a 64-byte snapshot, a host filter and output to `/dev/null`; no capture file was retained. No interface, router, Home Assistant or dial configuration was changed. No service was restarted.
+The owner asked to continue with offline firmware analysis and bounded, passive captures at the router. Firmware work used the already checksum-verified public OTA image, extracted only under `/tmp`. Captures used the existing router bridge, `tcpdump -p`, a 64-byte snapshot and a host filter. No capture file was retained. No interface, router, Home Assistant or dial configuration was changed. No service was restarted.
 
 ## Offline scan of the full Dial V1 image
 
@@ -31,11 +31,20 @@ In the capture where the owner reported counterclockwise turns at approximately 
 
 These observations do not establish that the dial sends a local rotation event. The 341-byte packet was on an external TCP flow, not a demonstrated LAN event, and it could be unrelated background traffic. The device had no Aqara Home control target assigned during the test, so turning it “in a void” may produce no target-control message. The earlier packet-size correlation must remain a hypothesis.
 
+## Background control
+
+The owner was away from the panel and authorized up to three minutes of passive timing and size measurements. The question was whether the previously seen 341-byte TCP payload also occurs without an instructed turn. The router counted only outgoing packets from the panel to TCP `11121` and UDP `10008`. The latter was a visibility check. No packet data or per-packet log was saved.
+
+- The 155-second attempt ended with a counter error. A synthetic test reproduced the failure on a trailing empty line. No usable totals survived, so this interval contributes no evidence.
+- After checking the corrected counter with synthetic input, a 22-second retry returned zero matching lines, including zero periodic UDP packets. This is shorter than the previously observed approximately 30-second UDP interval. Visibility was unconfirmed.
+
+**Inconclusive.** The two attempts used 177 seconds of observation in total. Neither supplies a valid baseline for the 341-byte observation. The filter covered only two known traffic patterns. It cannot establish the presence or absence of other local events. For a future authorized trial, confirm that the periodic traffic is visible before timing actions. Keep the aggregate counters even if a line fails to parse.
+
 ## Current conclusion and next evidence needed
 
 - The Europe cloud catalogue omits the model; the China catalogue defines the dial but no rotary resource. Cloud API polling/push therefore cannot provide a supported rotation event.
 - Firmware resource literals are shared with a knob-less panel and do not prove rotary support.
 - TCP `22350`/`22352` remain unattributed; this firmware scan did not identify a listener.
-- The only remaining feasibility test is repeatable live observation. A useful test needs an owner-selected, compatible, non-critical Aqara target and an observation point that sees both local and outbound traffic. Without a configured target or confirmed action timestamps, a negative or timing-only result is inconclusive.
+- The [settings-list control trial](../docs/research-handoff.md#read-only-diagnostic-plan) can compare turns with touch scrolling without an assigned target. A separate trial with an assigned lamp would test target-specific behaviour. Both need repeatable actions and a vantage point that sees local traffic. Same-segment messages may bypass the router.
 
 The raw capture was not retained. No IP addresses, MAC addresses, credentials or account identifiers are recorded here.

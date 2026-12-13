@@ -170,6 +170,8 @@ A full extraction of the checksum-verified Dial V1 image found no decimal string
 
 The owner authorized one bounded passive capture on the router-side client bridge while operating the unconfigured dial. It used `tcpdump -p` with a 64-byte snapshot and wrote only to `/dev/null`; no payload or capture file was retained, and no configuration changed. The capture showed periodic DNS and multicast background traffic and an external TCP flow on port `11121` with recurring 220-/302-byte payloads. In the capture where the owner placed counterclockwise turns at approximately 19:38, a single 341-byte payload appeared at 19:38:02 and received a 55-byte response. This is a timing correlation only: the flow is encrypted/undecoded, the service is unidentified, and a later capture did not reproduce the packet; action timing in that repeat was not confirmed. No local rotation event has been demonstrated. See the [field record](../research/2026-12-13-live-capture-port-analysis.md).
 
+A separate [background control](../research/2026-12-13-live-capture-port-analysis.md#background-control) was inconclusive. The first interval lost its totals to a counter error. The short retry did not confirm traffic visibility. Check for the periodic UDP traffic before the next authorized trial.
+
 ## Feasibility gate
 
 Select a transport only after observing repeatable local messages that distinguish clockwise and counterclockwise turns. Record available button events. If a candidate produces those events, verify startup and reconnect in an owner-authorized isolated setup without internet or an additional Aqara hub. Record setup prerequisites and which actions work offline. [Issue #3](https://github.com/ergo5/home-assistant-aqara-touchscreen-dial-v1-eu/issues/3)

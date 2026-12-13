@@ -23,6 +23,7 @@
 - [x] Read both model definitions on the China Mainland server through the console; the dial declares no rotary resource while the Smart Knob H1 declares nine, closing the cloud route and contradicting the `0.24.85`/`0.29.85` firmware lead. [Official resource lists](research/2026-12-13-aqara-dial-resource-list.md)
 - [x] Re-test the archived images against the identifier family Aqara actually uses for rotation; every literal occurs identically in a knob-less panel image, showing that these literals alone cannot establish rotary support. [Firmware cross-check](research/2026-12-13-aqara-dial-resource-list.md#firmware-cross-check-against-the-identifier-family-2026-12-13)
 - [x] Scan the full firmware image for listener ownership and run a bounded passive capture at the router; no owner for `22350`/`22352` or decoded local rotary event was established. [Port analysis and capture](research/2026-12-13-live-capture-port-analysis.md)
+- [ ] Establish a verified idle baseline alongside the next authorized turn trial. The [first background control](research/2026-12-13-live-capture-port-analysis.md#background-control) was inconclusive.
 - [ ] Observe the running dial during clockwise and counterclockwise turns from an authorized same-segment point, and attribute the two unexplained TCP listeners. [Diagnostic plan](docs/research-handoff.md#read-only-diagnostic-plan)
 
 ## Phase 1 — Feasibility
