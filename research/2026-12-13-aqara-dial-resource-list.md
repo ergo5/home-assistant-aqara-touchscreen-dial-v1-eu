@@ -85,7 +85,7 @@ Occurrences in `bin/aqgui` are not isolated: they sit inside generic resource-na
 ## Consequences
 
 - Do not implement a cloud or LANLink polling path expecting rotation; there is no declared resource to read or subscribe to.
-- Do not treat any rotation identifier found in the firmware as a wired feature. `0.24.85`, `0.29.85` and the whole `13.x.85` family are shared dictionary content, present identically in a knob-less image. The firmware line of evidence is exhausted: it can no longer support the hypothesis that this model reports rotation.
+- The rotation literals checked in the firmware also occur in the knob-less image. These dictionary entries cannot establish a Dial V1 report. A [separate trace of the panel interface](2026-12-13-firmware-lan-trace.md#signed-input-in-the-panel-interface) shows an internal signed step whose external delivery remains unverified.
 - The vendor defines no rotary resource for `lumi.switch.acn053` and its model list is otherwise complete and consistent with LANLink's shipped mapping. A local rotation interface would therefore be undeclared, not merely undocumented by Aqara's catalogue.
 - The only remaining way to establish feasibility is direct observation of the running device: identify what the two unexplained TCP listeners carry, and record whether a physical turn produces any local message at all.
 
