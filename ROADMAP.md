@@ -7,14 +7,14 @@
 - [x] Draft a read-only procedure for comparing idle, clockwise, counterclockwise and button inputs. [Diagnostic plan](docs/research-handoff.md#read-only-diagnostic-plan)
 - [x] Record the owner's HomeKit Device baseline and HA entity inventory. [Issue #2](https://github.com/ergo5/home-assistant-aqara-touchscreen-dial-v1-eu/issues/2)
 - [x] Compare shipped LANLink rotation mappings for the Dial V1 and an Aqara knob with explicit rotation traits. [Transport evidence](docs/research-handoff.md#transport-evidence)
+- [x] Check published integrations and workarounds for the wall-mounted Dial V1. [Ready-made solutions review](docs/research-handoff.md#ready-made-solutions-review-2026-12-13)
 - [ ] Confirm the installed unit's physical SKU and full firmware build. HA shows model `XNMB11LM` and software `1.2.4`. [Issue #1](https://github.com/ergo5/home-assistant-aqara-touchscreen-dial-v1-eu/issues/1)
-- [ ] Determine whether a device-specific local interface can expose rotation outside HomeKit. [Issue #2](https://github.com/ergo5/home-assistant-aqara-touchscreen-dial-v1-eu/issues/2)
-- [x] Authorized local service reconnaissance: full TCP/UDP scan, service and protocol probes. [Reconnaissance](docs/research-handoff.md#local-service-reconnaissance-2026-12-12)
-- [x] Rule out a reachable shell and the LANLink socket on the installed build. [Conclusions](docs/research-handoff.md#local-service-reconnaissance-2026-12-12)
-- [ ] Identify the protocol and authorization gate of the local services, anchored in the firmware image or a decoded capture. [Sessions capture](docs/research-handoff.md#passive-capture-of-the-existing-sessions-2026-12-12)
+- [ ] With owner authorization and a compatible Aqara Home target available for testing, compare idle and rotary actions for a local message that carries direction. The owner confirmed that the dial currently has no assigned target. [Diagnostic plan](docs/research-handoff.md#read-only-diagnostic-plan), [Issue #2](https://github.com/ergo5/home-assistant-aqara-touchscreen-dial-v1-eu/issues/2)
+- [x] Record authorized full TCP and sampled UDP scans and service probes. [Reconnaissance](docs/research-handoff.md#local-service-reconnaissance-2026-12-12)
+- [x] Record unreachable standard shell and LANLink ports from the tested network path. [Conclusions](docs/research-handoff.md#local-service-reconnaissance-2026-12-12)
 - [x] Probe the documented LANLink handshake against the dial's open ports; rule out the stock-integration shortcut. [LANLink probe](docs/research-handoff.md#lanlink-handshake-probe-2026-12-12-continuation)
-- [x] Confirm the host Home Assistant session on the dial's `46817` as the authenticated observer. [HA session](docs/research-handoff.md#home-assistant-session-status)
-- [ ] Decode the `46817` exchange via HA debug logging, session-key extraction or firmware-image static analysis. [Next routes](research/2026-12-12-service-reconnaissance.md#direction-planned-next)
+- [x] Compare the existing HA session on `46817` with the HomeKit IP response and polling behaviour. [HA session](docs/research-handoff.md#home-assistant-session-status)
+- [x] Inspect the verified OTA archive and locate the two rotation-related resource IDs in `ha_master`. [Offline firmware inspection](docs/research-handoff.md#offline-firmware-inspection-2026-12-13)
 
 ## Phase 1 — Feasibility
 
