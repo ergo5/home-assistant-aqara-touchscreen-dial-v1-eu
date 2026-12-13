@@ -30,6 +30,8 @@ The non-empty results for two EU wall switches and a plug show that the query, s
 
 The control cases make this concrete: `lumi.switch.rkna01` is Aqara's wired Smart Knob H1, a product whose rotation is documented by third-party integrations, and it also returns zero resources on the Europe server. `lumi.gateway.acn012` (Hub M3) behaves the same. The European catalogue simply does not cover these products, so their resources cannot be read through this endpoint.
 
+Correction added the same day: the inference drawn from `lumi.switch.rkna01` above was invalid. The catalogue is server-scoped, and the Smart Knob H1 **is** defined on the China Mainland server, where it declares nine rotation resources. The vendor's real model definition for the dial, read on that server, is recorded in [Official resource lists](2026-12-13-aqara-dial-resource-list.md): it contains no rotary resource at all. The Europe-server finding in this record stands on its own; the control argument does not.
+
 ## Consequences for the project
 
 - The Aqara cloud Open API is not a usable route to dial rotation on the owner's EU account: no resource identifiers exist to poll or subscribe to, and message push delivers only subscribed resources.
