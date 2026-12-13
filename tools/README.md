@@ -26,3 +26,18 @@ Colour temperature: 1407 cases passed
 The input ranges are synthetic. Each case checks the computed value and the
 equality flag before the branch that skips an unchanged result.
 [Interpretation and limits](../research/2026-12-13-firmware-lan-trace.md#how-the-light-screen-uses-a-turn)
+
+## Check how the panel labels a control action
+
+Use the same Python and Unicorn versions with a local copy of `bin/sysservice`
+from the same verified archive that you are authorized to inspect. This check
+only emulates the argument setup and source formatter. It supplies fictional
+identifiers, replaces the clock and library routines locally, and stops before
+the application handles a target. It makes no device, IPC or network calls.
+
+```sh
+python3 tools/check_dial_source.py /path/to/bin/sysservice
+```
+
+Expect `Panel source formatter: 4 synthetic cases passed`. A different executable
+fails the hash check. [Source attribution and limits](../research/2026-12-13-panel-command-path.md#what-the-source-identifies)

@@ -62,6 +62,8 @@ The [community test with an M3](https://github.com/absent42/Aqara-LANLink/issues
 
 The compiled light tables pair `lightAdd` with `1.10.85` (ID and name pointers at `0x2d7e8c` and `0x2d7fcc`) and `tempAdd` with `1.11.85` (`0x2d8314` and `0x2d8454`). Both pairs also appear in the S100 GUI. Neither name occurs in the 162 Dial V1 configuration files checked. In `3_mode_change_light.json`, the dimmer `lumi.dimmer.rcbac1` uses `1.10.85` for `channel_mask`, consistent with its [LANLink model definition](https://github.com/absent42/Aqara-LANLink/blob/4f972bb1899e0bf0fd351e7ab3aceea7dc66b016/custom_components/aqara_lanlink/device/models/dimmer_rcbac1/data.json#L110-L115). These IDs need model-specific context. Neither is established as a Dial V1 rotation report.
 
+The [follow-up command trace](2026-12-13-panel-command-path.md) checks four additional temperature connections and follows the common setter through `sysservice` to `ha_master`. The switch icon uses the same path. The source markers alone do not identify a turn.
+
 ## Lighting profiles and virtual targets
 
 Of 70 JSON profiles in the Dial V1's `usr/share/aqgui/device_json`, 15 include `light` in at least one `link_support` entry's `function_range`. These files are byte-for-byte identical in the S100 control image. Collecting unique nonempty `modelId` values from those 15 profiles and their `supportOthers` entries gives 58 names. They include `app.group.light`, `app.group.color` and `app.group.temperature`. No named lighting target starts with `virtual.`. The `7_temp_light.json` profile has an empty model field, so the catalogue alone cannot establish which targets the app will accept.

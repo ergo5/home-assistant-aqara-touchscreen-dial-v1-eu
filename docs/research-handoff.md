@@ -78,6 +78,10 @@ Both images contain a SquashFS filesystem and a `bin/ha_master` binary. In each 
 
 The archive revision has Smart Knob H1 (`lumi.switch.rkna01`) model and release metadata, but no firmware binary for either listed release (`0.0.0_1420` or `0.0.0_1530`). Therefore this is not the planned known-rotary-device control, and it cannot establish whether the IDs are used by that product. The shared strings also do not prove that the Dial V1 reports them: no checked per-model configuration ties either ID to `acn053`. Continue to treat dial rotation support and the unexplained listeners as unverified. Detailed commands and checksums are in the [control-comparison record](../research/2026-12-13-firmware-control-comparison.md).
 
+### Internal panel commands (2026-12-13)
+
+The light screen and its switch icon share a target setter. The archived programs route the command through ubus and a Unix-domain socket to `ha_master`. The source markers `45` and `trg=3` occur in the common action formatter. They cannot distinguish turns from taps. One branch wraps the target action in `20.5.85`. The trace establishes neither an external subscription to this resource nor a rotary event. [Command path and control case](../research/2026-12-13-panel-command-path.md), [Offline formatter check](../tools/README.md#check-how-the-panel-labels-a-control-action)
+
 ### Aqara Open Platform resource catalogue (2026-12-13)
 
 The owner registered a developer account and authorized the project against their own Aqara account for a read-only catalogue lookup on the Europe server. Requests used `query.resource.info`, signed with the documented rule; the `Keyid` must keep its console `K.` prefix, otherwise the platform returns code 106.
