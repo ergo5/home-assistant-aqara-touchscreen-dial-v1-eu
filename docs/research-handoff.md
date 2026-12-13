@@ -37,6 +37,15 @@ The Zigbee2MQTT Display Switch V1 EU issue and its converters identify `lumi.swi
 - **Aqara Home automation.** The EU product sheet limits rotation to controlling a compatible Aqara device from the dial's screen and excludes rotation as an Aqara Home automation trigger. A native control action for an already configured target is a possible source of observable traffic. Its transport and direction semantics are unverified. [EU product sheet, footnote 3](https://manuals.plus/m/02274cf6d3c72dfc68c2dbc2a0bf1bff655e6a8d27cdb2176d8dc79aa2a38c46.pdf#page=2)
 - **Community reports.** The HA forum thread records unsuccessful attempts to find full dial support and relays a reply from Aqara support. It provides context for prioritizing documented interfaces. Firmware and endpoint details needed to reproduce the reports are missing. [HA community discussion](https://community.home-assistant.io/t/aqara-touchscreen-dial-v1/1002904/14)
 
+### Ready-made solutions review (2026-12-13)
+
+Searches for `DS-K01D`, `XNMB11LM` and `lumi.switch.acn053` covered GitHub, the default HACS catalogue, upstream Zigbee2MQTT and ZHA, and user reports. No reviewed integration demonstrated clockwise and counterclockwise events from the wall-mounted EU dial in Home Assistant under the project's local, hub-free, stock-firmware constraints. [HACS integration index](https://github.com/hacs/default/blob/master/integration), [Zigbee2MQTT device index](https://www.zigbee2mqtt.io/supported-devices/), [ZHA quirk repository](https://github.com/zigpy/zha-device-handlers)
+
+- **AqaraGateway** groups `lumi.switch.acn053` with the wired Smart Knob H1 and maps `rotate_angle`. Its model entry uses the label `ZNXNKG35LM`. The project connects via an Aqara gateway with Telnet enabled or modified hub firmware. The shared code mapping supplies a lead. A demonstrated rotation report from `DS-K01D` was not found. [Model mapping](https://github.com/niceboygithub/AqaraGateway/blob/2b69a6239e11cfb9c085b0252e05d56f718d1b25/custom_components/aqara_gateway/core/utils.py#L995-L1015), [Rotation handler](https://github.com/niceboygithub/AqaraGateway/blob/2b69a6239e11cfb9c085b0252e05d56f718d1b25/custom_components/aqara_gateway/binary_sensor.py#L695-L702), [Gateway requirements](https://github.com/niceboygithub/AqaraGateway/blob/2b69a6239e11cfb9c085b0252e05d56f718d1b25/README.md)
+- **Aqara LANLink and cloud integrations.** LANLink's latest release was `0.5.4` and its Dial V1 entry still had only a rotation sensitivity setting for the dial itself. The AqaraBridge upstream support request remains open. A fork maps `acn053` to on/off resources in a generic switch group. AqaraBridge uses Aqara's cloud API. The HACS Aqara Devices integration also uses the cloud and its supported-device list omits the dial. [LANLink release](https://github.com/absent42/Aqara-LANLink/releases/tag/v0.5.4), [LANLink model data](https://github.com/absent42/Aqara-LANLink/blob/4f972bb1899e0bf0fd351e7ab3aceea7dc66b016/custom_components/aqara_lanlink/device/models/switch_acn053/data.json), [AqaraBridge support request](https://github.com/bernard2go/AqaraBridge/issues/23), [Fork mapping](https://github.com/bezuglyy/AqaraBridge-ru/blob/ae520681d2e9921edf8eedd996611d9a54575315/custom_components/aqara_bridge/core/aiot_mapping.py), [AqaraBridge README](https://github.com/bernard2go/AqaraBridge), [Aqara Devices supported models](https://github.com/Darkdragon14/ha-aqara-devices)
+- **Matter catalogues.** The DCL model record for VID/PID `4447/4256` still displayed part `SK015` under the dial's marketing name. The corresponding certification cited by Matter Catalog, `CSA25C3BMAT48013-24`, is published by the CSA for Aqara Smart Switch variant `WS-K36E`, family SKU `AK181EUW02`, with PID `0x10A0`. This mismatch leaves Thread commissioning and rotary support unverified for `DS-K01D`. [DCL model](https://on.dcl.csa-iot.org/dcl/model/models/4447/4256), [Matter Catalog listing](https://mattercatalog.com/new/2025-10), [CSA certificate](https://csa-iot.org/csa_product/aqara-smart-switch-12/)
+- **Aqara Home device groups.** An August community report describes direct dial control of a Govee lighting group and reports incomplete state feedback from grouped Matter targets. An October report says brightness and colour-temperature adjustment of grouped Matter lights had stopped working. These reports cover adjustment of a target from the dial's screen. They provide no HA rotation events or reproducible firmware-specific setup. [August group report](https://www.reddit.com/r/Aqara/comments/1v5nlsb/comment/p5ffjth/), [October regression report](https://community.ankasa.com.cn/t/topic/139629)
+
 ### Firmware reference
 
 The community archive's `acn053` release record reports EU firmware `1.2.4_0018`, dated 2026-09-21, with release notes about switch and socket device support. At archive revision `5b20215448a7a27270c17bd9a70cf249ebc0f172`, the file is stored in Git LFS. The published LFS object was streamed to a checksum calculation. Its size, MD5 and SHA-256 matched the release metadata and pointer. The archive describes its files as Aqara OTA images. Vendor authenticity remains unverified. [Archive provenance](https://github.com/absent42/Aqara-Firmware-Archive/blob/5b20215448a7a27270c17bd9a70cf249ebc0f172/README.md), [Release record](https://github.com/absent42/Aqara-Firmware-Archive/blob/5b20215448a7a27270c17bd9a70cf249ebc0f172/Touchscreen%20Dial%20V1/lumi.switch.acn053/1.2.4_0018/release.json), [LFS artifact](https://github.com/absent42/Aqara-Firmware-Archive/blob/5b20215448a7a27270c17bd9a70cf249ebc0f172/Touchscreen%20Dial%20V1/lumi.switch.acn053/1.2.4_0018/20260916102843_lumi.switch.acn053_AIOT_V1.2.4_0018_20260909_2beb30.bin)
@@ -48,17 +57,61 @@ The community archive's `acn053` release record reports EU firmware `1.2.4_0018`
 | MD5 | `d4d99709d7cb2ef7fd8fad89c52beb30` |
 | SHA-256 | `9ae8a299a796651c95a77fffb9965f0f896cb9f8a46c0679bda8634d460d1c39` |
 
-### Offline firmware trace (2026-12-13)
+### Offline firmware inspection (2026-12-13)
 
-The archived `1.2.4_0018` image pairs `0.24.85` with accumulated-angle percent characteristics and `0.29.85` with the accumulated-angle percent characteristic for rotation while pressed. The trace established these generic descriptor mappings. A link from the dial's own knob input to a LAN report carrying either ID remains unverified. [Offline trace and reference addresses](../research/2026-12-13-firmware-lan-trace.md)
+1. Rechecked the size and SHA-256 above. The archive starts with `LMFW`. A standard XZ stream at byte offset `680` expanded to `5304320` bytes. The rotation and model literals checked were absent from that stream.
+2. Found a valid SquashFS 4.0 superblock at byte offset `2489448` with `20046442` bytes used. Read selected files with `unsquashfs -cat` from a memory-backed file and checked their strings. In `bin/ha_master`, the null-terminated literals `0.24.85` and `0.29.85` each occurred once. These IDs match AqaraGateway's rotation angle mapping. In `bin/aqgui`, the model literal `lumi.switch.acn053` appeared alongside GUI symbols for knob input, including `__knobEventCb` and `UI_DATA_KNOB_PER_EVENT`. [AqaraGateway rotation mapping](https://github.com/niceboygithub/AqaraGateway/blob/2b69a6239e11cfb9c085b0252e05d56f718d1b25/custom_components/aqara_gateway/core/utils.py#L995-L1015)
+3. Checked 110 JSON files in `etc/prop-model`, `etc/mha_master_conf` and `usr/share/aqgui/device_json`. `12_switch_2c.json` contained the model literal. `69_vrf_point_t1.json` contained a rotation-related resource literal from the search. No checked catalogue file contained both the exact model and either resource ID.
+
+The two IDs describe generic accumulated-angle characteristics. The panel application uses an internal event, `UI_DATA_KNOB_PER_EVENT` (253), to pass a signed adjustment to screen handlers. The settings list adds that adjustment to the current selection. The light control screen also reads the event. An external interface carrying this value remains unverified. [Offline trace](../research/2026-12-13-firmware-lan-trace.md), [Official model definitions](#official-model-definitions-read-on-the-china-server-2026-12-13)
+
+#### Non-dial firmware control comparison (2026-12-13)
+
+To check whether the two resource IDs are specific to the Dial V1, the verified Dial V1 image was compared with the archived Panel Switch S100 image at the same archive revision (`5b20215448a7a27270c17bd9a70cf249ebc0f172`). Both LFS objects were downloaded and checked against their `release.json` size and MD5, and against the Git LFS SHA-256 pointer.
+
+| Image | Version / region | Size | MD5 | SHA-256 |
+| --- | --- | ---: | --- | --- |
+| Touchscreen Dial V1 (`lumi.switch.acn053`) | `1.2.4_0018`, EU | `23070824` | `d4d99709d7cb2ef7fd8fad89c52beb30` | `9ae8a299a796651c95a77fffb9965f0f896cb9f8a46c0679bda8634d460d1c39` |
+| Panel Switch S100 (`lumi.switch.acn066`) | `1.2.0_0005`, includes EU | `26695784` | `4ddf4b1b12324ae2f8a4ded04d497a80` | `99744038c09029ea28ac37cef9cd3308512517f8e206704b0d45c83b928df1e1` |
+
+Both images contain a SquashFS filesystem and a `bin/ha_master` binary. In each daemon, `0.24.85` and `0.29.85` occur once in the same kind of null-terminated resource/character-name table; nearby names include `char_RemoteSwitchRotateCurAnglePercent`, `char_RemoteSwitchRotateSumAnglePercent` and corresponding pressed-rotation angle names. This is positive evidence that these strings are part of code or metadata shared across Aqara panel models, rather than a Dial V1-specific implementation. The decimal port strings `22350` and `22352`, and the strings `rotate_angle`, `RotationAngle`, `RotationDirection` and `RotationEvent`, were not found in either extracted `ha_master`.
+
+The archive revision has Smart Knob H1 (`lumi.switch.rkna01`) model and release metadata, but no firmware binary for either listed release (`0.0.0_1420` or `0.0.0_1530`). Therefore this is not the planned known-rotary-device control, and it cannot establish whether the IDs are used by that product. The shared strings also do not prove that the Dial V1 reports them: no checked per-model configuration ties either ID to `acn053`. Continue to treat dial rotation support and the unexplained listeners as unverified. Detailed commands and checksums are in the [control-comparison record](../research/2026-12-13-firmware-control-comparison.md).
+
+### Aqara Open Platform resource catalogue (2026-12-13)
+
+The owner registered a developer account and authorized the project against their own Aqara account for a read-only catalogue lookup on the Europe server. Requests used `query.resource.info`, signed with the documented rule; the `Keyid` must keep its console `K.` prefix, otherwise the platform returns code 106.
+
+| Model | Europe resources |
+| --- | ---: |
+| `lumi.switch.n1aeu1` (Smart Wall Switch H1 EU) | 6 |
+| `lumi.plug.maeu01` (Smart Plug T1 EU) | 11 |
+| `lumi.switch.acn053` (Touchscreen Dial V1) | 0 |
+| `lumi.switch.rkna01` (Smart Knob H1, documented rotation) | 0 |
+| `lumi.gateway.acn012` (Hub M3) | 0 |
+
+Two EU products returned resources, so the call, signature and authorization worked. The empty result for the dial therefore establishes that **the European Open Platform publishes no resource definition for `lumi.switch.acn053`**, not that the device cannot rotate: the Smart Knob H1, whose rotation is documented elsewhere, is missing from the same catalogue, as is the Hub M3. No rotation resource exists to poll or to deliver through message push, so the Aqara cloud API is not a viable route for this integration on an EU account. The China-region catalogue was not queried because project keys are region-scoped. Credentials, tokens and verification codes are excluded by design; the [full record](../research/2026-12-13-aqara-open-api-resource-catalogue.md) lists the method and limits.
+
+#### Official model definitions read on the China server (2026-12-13)
+
+The `query.resource.info` call with the project's China Mainland key was rejected with code 106, so the API could not reach that catalogue. The console's Device Resource page could, and it is server-scoped: both models are listed on the China Mainland server. This corrects the control used above — the Smart Knob H1 is not absent from the vendor's definitions, and its zero result on the Europe server was a scoping effect rather than evidence.
+
+- `lumi.switch.acn053` (Touchscreen Dial V1) declares 19 resources: three channel switch states, temperature, humidity, base temperature, occupancy reporting, proximity-wake function and distance gear, motor vibration, screen cleaning, power-on state, device protection, position, subscribed-device list, channel display, base type, device list style, and `14.172.85 rotation_sensitivity`. **No rotation angle, direction or rotation event is declared.**
+- `lumi.switch.rkna01` (Smart Knob H1), read on the same server, declares nine rotary resources: `13.2.85`, `13.3.85`, `13.5.85`, `13.6.85`, `13.9.85`, `13.10.85`, `13.11.85`, `13.12.85` and `13.13.85` — signed current and cumulative angles and percentages, including pressed-rotation variants. The catalogue does express rotary input where a product supports it.
+
+Two consequences follow. First, the vendor's own model definition for the dial has no rotary resource, so neither cloud polling nor message push can deliver turns on any server. Second, the firmware lead is now actively contradicted: knob rotation lives under a `13.x.85` family rather than `0.24.85`/`0.29.85`, and the dial's definition omits both, which matches the control-comparison finding that those literals are shared AIOT dictionary content. `14.172.85` agrees with LANLink's shipped Dial V1 mapping. The remaining candidates are unchanged and now narrower: identify what the two unexplained TCP listeners carry, and observe whether a physical turn produces any local message at all. Tables with types and access modes are in the [resource-list record](../research/2026-12-13-aqara-dial-resource-list.md).
+
+Knowing the identifier family Aqara actually uses for rotary input allowed the archived images to be re-tested against the right literals. Every one of them — `13.2.85`, `13.3.85`, `13.5.85`, `13.6.85`, `13.9.85`, `13.10.85`, `13.11.85`, `13.12.85` and `13.13.85` — occurs with the same count in the Dial V1 image and in the knob-less Panel Switch S100 image, in both `bin/ha_master` and `bin/aqgui`, and inside generic resource-name runs next to identifiers such as `sensorId` and `modelSupport`. `rotation_sensitivity` and `14.172.85` do not appear in either binary. The firmware cannot therefore support the rotation hypothesis: the literals are shared dictionary content, and the line of evidence is exhausted. Details in the [resource-list record](../research/2026-12-13-aqara-dial-resource-list.md#firmware-cross-check-against-the-identifier-family-2026-12-13).
+
 
 ## Read-only diagnostic plan
 
-[Issue #2](https://github.com/ergo5/home-assistant-aqara-touchscreen-dial-v1-eu/issues/2) has a HomeKit entity baseline. The dial has no assigned Aqara Home target. A native-control trial requires a compatible target and an authorized observation point.
+[Issue #2](https://github.com/ergo5/home-assistant-aqara-touchscreen-dial-v1-eu/issues/2) has a HomeKit entity baseline. The owner confirmed that the dial has no control target assigned in Aqara Home. The native-control trial is pending a compatible target and an authorized observation point. With the current configuration, a turn only tests behaviour in the absence of an assigned target. Device tests, configuration changes and capture on the owner's LAN require authorization.
 
-1. **Check for an alternate local service when authorized.** Use existing discovery records or passive observation on the dial's network. Aqara LANLink looks for `_aqara-setup._tcp.local.` on hubs and some standalone devices. An advertisement from the dial would establish service discovery. Direct session support and available reports would still need evidence. [LANLink discovery source](https://github.com/absent42/Aqara-LANLink/blob/4f972bb1899e0bf0fd351e7ab3aceea7dc66b016/custom_components/aqara_lanlink/hub/mdns.py)
-2. **Observe a configured control safely if a candidate warrants it.** Use a safe, already configured compatible target and an authorized observation point that can see the dial's traffic, such as the AP or bridge. Observe at least 30 seconds idle, then three isolated single-detent turns in each direction and three safe button presses, spacing actions by at least three seconds. Record the target role, screen page, firmware, interface and relative timing. Same-segment traffic can bypass the router. Timing correlations from encrypted traffic remain hypotheses.
-3. **Verify direction using observable messages.** Use a documented interface or an authorized decoded controller report if one becomes available. Record the event or command type, source and payload fields that distinguish direction across repeated trials. If the result is negative, record the interface, observation window and coverage limits. A target's state change by itself leaves the dial's event semantics unresolved.
+**Control trial without an assigned target.** With owner authorization, start in the middle of the panel's settings list. Record 30 seconds idle, then make three pairs of single steps in opposite directions, spacing turns by at least three seconds. Record the row change after each step. If the screen permits it, repeat the same navigation by touch. Keep the menu open without selecting or changing a setting. Compare any available local reports with the action times. This checks whether the panel exposes the input independently of a controlled device. A silent menu trial leaves target-specific commands open. [Internal event trace](../research/2026-12-13-firmware-lan-trace.md#signed-input-in-the-panel-interface)
+
+1. **Observe a configured control safely.** Use a compatible target assigned for the trial and an authorized observation point that can see the dial's traffic, such as the AP or bridge. Observe at least 30 seconds idle, then three isolated single-detent turns in each direction and three safe button presses, spacing actions by at least three seconds. Record the target role, screen page, firmware, interface and relative timing. Same-segment traffic can bypass the router. Timing correlations from encrypted traffic remain hypotheses.
+2. **Verify direction using observable messages.** Use a documented interface or an authorized controller report if one becomes available. Record the event or command type, source and fields that distinguish direction across repeated trials. If the result is negative, record the interface, observation window and coverage limits. A target's state change by itself leaves the dial's event semantics unresolved.
 
 Record sanitized results under [research/](../research/README.md). Omit IP and MAC addresses, serial numbers, unique IDs, names of rooms or entities, account identifiers, tokens, pairing codes and raw logs or captures.
 
@@ -75,14 +128,13 @@ The owner authorized direct network tests. Scans ran from the operator's Proxmox
 | `22350/tcp`, `22352/tcp` | Accept, stay silent, never close on their own. TLS ClientHello on top gets no ServerHello and the socket is dropped. A bare MQTT `CONNECT` is accepted and acknowledged at TCP level but unanswered. | Binary, request-driven services. Not MQTT, not TLS. |
 | `46817` fingerprint | `nmap -sV` guesses "http"; one scanner fingerprints it as an IKEA Tradfri controller `httpd`. | Consistent with a small embedded HTTP server, but not proof. |
 | mDNS (`5353/udp`) | Socket is open but neither answers multicast queries on the segment nor to a unicast query. No `_services._dns-sd._udp`, `_aqara-setup._tcp` or similar advertisement was captured. | The `Aqara-Panel-AA79.local` name resolves through the local resolver, not through the device's own mDNS advertiser. |
-| Port mix | Three high, non-standard ports; `46817` in particular is in the registered range used by Proxmox. | Points to an embedded Linux system with vendor services rather than a stock Aqara firmware image. The installed unit's build is still unconfirmed (see Phase 0). |
+| Port mix | Three open TCP ports above `1024`. | The port numbers leave the service protocols and installed firmware build unresolved. |
 
 Conclusions:
 
 - **No shell is reachable directly.** AqaraGateway's Telnet login would need port 22 and the `lumi` root shell; both are absent. A Telnet or SSH attempt on this firmware is therefore not a viable path.
 - **LANLink is not a candidate on this unit as shipped.** The integration and its probe handshake (ECDH on the hub port) need port `59703`; the device does not listen on it, so the existing model mapping cannot be exercised.
-- The behaviour on `46817` is consistent with the existing HomeKit IP session.
-- The roles of the other local services and their relation to dial input remain unverified.
+- The observed behaviour on `46817` is consistent with the existing HomeKit IP connection. The protocol roles of the two silent TCP services remain open.
 
 ### LANLink handshake probe (2026-12-12, continuation)
 
@@ -97,7 +149,7 @@ Silence is not disproof (the real device id or key derivation may differ), but t
 
 ### Home Assistant session status
 
-The HA host's socket table confirmed the long-lived session to the dial on `46817`. Apple's HomeKit IP reference server defines the observed HTTP 470 response, and `aiohomekit` uses a one-minute polling interval for IP accessories. These observations support identifying this as the existing HomeKit session. [HomeKit IP reference](https://github.com/apple/HomeKitADK/blob/master/HAP/HAPIPAccessoryServer.c#L2301-L2310), [aiohomekit polling](https://github.com/Jc2k/aiohomekit/blob/4.0.1/aiohomekit/controller/ip/pairing.py#L139-L142)
+The HA host's socket table confirmed the long-lived session to the dial's `46817`. Apple's HomeKit IP server defines the observed `470 Connection Authorization Required` response, and `aiohomekit` polls IP accessories every minute. The response and periodicity support identifying this as the existing HomeKit session. [Apple HomeKit reference server](https://github.com/apple/HomeKitADK/blob/master/HAP/HAPIPAccessoryServer.c#L2301-L2310), [aiohomekit IP polling](https://github.com/Jc2k/aiohomekit/blob/4.0.1/aiohomekit/controller/ip/pairing.py#L139-L142)
 
 ### Passive capture of the existing sessions (2026-12-12)
 
@@ -105,12 +157,18 @@ A short capture on the operator's bridge recorded the sessions the host Home Ass
 
 | Flow | Observation | Interpretation |
 | --- | --- | --- |
-| Dial → Home Assistant over `46817` | Only after the session is up, every 60 s: a 116-byte client request with trailing zero bytes, and an exactly 255-byte response. No cleartext, no recognizable structure. | Long-lived polled session with a fixed record size; the pairing or session secret is what the `470`-gate expects. |
-| Dial → `230.0.0.1:10008/udp` | Sent roughly every 30 s; fixed 192-byte body, only the last 16 bytes change. Large runs of identical bytes. | Vendor control or discovery multicast (`230.0.0.1` belongs to `239.0.0.0/8`). Content looks fixed-format with a small varying field. |
+| Dial → Home Assistant over `46817` | Only after the session is up, every 60 s: a 116-byte client request with trailing zero bytes, and an exactly 255-byte response. No cleartext, no recognizable structure. | Long-lived polled session, consistent with the HomeKit evidence above. |
+| Dial → `230.0.0.1:10008/udp` | Sent roughly every 30 s; fixed 192-byte body, only the last 16 bytes change. Large runs of identical bytes. | Periodic multicast with a small varying field. Its purpose remains unverified. |
 | Local MQTT `1883` | Neither TCP nor UDP `1883` answers. | `AqaraGateway`'s bridge (it starts `mosquitto`) does not appear to be running on this firmware. |
 | mDNS re-check | Non-original query variant also got no answer. | Confirms conclusion above. |
 
 The capture established periodic traffic. Association between a native rotary action and a local message remains unverified.
+
+### Offline listener attribution and router-side capture (2026-12-13)
+
+A full extraction of the checksum-verified Dial V1 image found no decimal strings `22350` or `22352`. Raw binary matches were common false positives: for example, `22352` appears as the low half of ARM address-building instructions in `ha_master`, paired with `movt` to point into `.rodata`, not as a standalone port. `ha_lanbox` contains `_aqara-setup._tcp.` and generic TCP listener code using runtime `ha_port`/`ev_port` properties; `fw_manager.sh` starts both `ha_lanbox` and `ha_master`. This makes `ha_lanbox` a candidate for a dynamic listener, but no value in the image maps it to either observed port. `ha_master` contains HomeKit server state and socket calls, but no exact port-to-process mapping was recovered. `ha_driven` documents UDP multicast port `10008`, consistent with the periodic multicast seen in capture. [Detailed offline scan and limits](../research/2026-12-13-live-capture-port-analysis.md)
+
+The owner authorized one bounded passive capture on the router-side client bridge while operating the unconfigured dial. It used `tcpdump -p` with a 64-byte snapshot and wrote only to `/dev/null`; no payload or capture file was retained, and no configuration changed. The capture showed periodic DNS and multicast background traffic and an external TCP flow on port `11121` with recurring 220-/302-byte payloads. In the capture where the owner placed counterclockwise turns at approximately 19:38, a single 341-byte payload appeared at 19:38:02 and received a 55-byte response. This is a timing correlation only: the flow is encrypted/undecoded, the service is unidentified, and a later capture did not reproduce the packet; action timing in that repeat was not confirmed. No local rotation event has been demonstrated. See the [field record](../research/2026-12-13-live-capture-port-analysis.md).
 
 ## Feasibility gate
 

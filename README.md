@@ -12,7 +12,7 @@ Research and development of a local Home Assistant integration for the wall-moun
 
 The owner's HomeKit Device page shows two switches, six button event entities, and temperature and humidity sensors. It shows no rotary entity. The open research question is whether the dial can expose rotation through another local interface. See the [transport evidence and diagnostic plan](docs/research-handoff.md).
 
-Authorized local reconnaissance found the standard LANLink port closed and observed a session consistent with HomeKit IP. Offline tracing of archived firmware `1.2.4_0018` identified two generic accumulated-angle resources. Dial-specific LAN reports remain unverified. [Field record](docs/research-handoff.md#local-service-reconnaissance-2026-12-12), [Firmware trace](research/2026-12-13-firmware-lan-trace.md)
+Authorized local reconnaissance on 2026-12-12 found TCP `22350`, `22352`, and `46817` open. UDP `5353` was open in the tested subset. The standard LANLink port `59703` was closed, and the tested handshake got no response. The `46817` evidence is consistent with the existing HomeKit connection. Aqara's own model catalogue declares no rotation resource for `lumi.switch.acn053`, while the Smart Knob H1 declares nine, which rules out the cloud API route. Rotation literals found in the archived firmware also occur in a knob-less panel image, so they are not model evidence. The planned native-control trial is pending because the dial currently has no assigned Aqara Home target. [Reconnaissance](docs/research-handoff.md#local-service-reconnaissance-2026-12-12), [Official resource lists](research/2026-12-13-aqara-dial-resource-list.md)
 
 ## Start here
 - [Research handoff](docs/research-handoff.md)
