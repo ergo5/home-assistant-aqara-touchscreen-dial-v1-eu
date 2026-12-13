@@ -12,7 +12,7 @@ Research and development of a local Home Assistant integration for the wall-moun
 
 The owner's HomeKit Device page shows two switches, six button event entities, and temperature and humidity sensors. It shows no rotary entity. The open research question is whether the dial can expose rotation through another local interface. See the [transport evidence and diagnostic plan](docs/research-handoff.md).
 
-Authorized local reconnaissance (2026-12-12) established the device's exact service surface: only TCP `22350`, `22352`, `46817` and UDP `5353` are open; there is no shell, no LANLink port (`59703` closed) and no local MQTT. The documented LANLink handshake sent to the open ports produced no answer. The existing Home Assistant session on `46817` (encrypted, 60 s poll) is the only authenticated observer; decoding it is the current blocker. Details in the [reconnaissance section](docs/research-handoff.md#local-service-reconnaissance-2026-12-12) and the [field record](research/2026-12-12-service-reconnaissance.md).
+Authorized local reconnaissance found the standard LANLink port closed and observed a session consistent with HomeKit IP. Offline tracing of archived firmware `1.2.4_0018` identified two generic accumulated-angle resources. Dial-specific LAN reports remain unverified. [Field record](docs/research-handoff.md#local-service-reconnaissance-2026-12-12), [Firmware trace](research/2026-12-13-firmware-lan-trace.md)
 
 ## Start here
 - [Research handoff](docs/research-handoff.md)

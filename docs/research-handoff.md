@@ -39,7 +39,7 @@ The Zigbee2MQTT Display Switch V1 EU issue and its converters identify `lumi.swi
 
 ### Firmware reference
 
-The community archive's `acn053` release record reports EU firmware `1.2.4_0018`, dated 2026-09-21, with release notes about switch and socket device support. At archive revision `5b20215448a7a27270c17bd9a70cf249ebc0f172`, the file is stored in Git LFS. The published LFS object was streamed to a checksum calculation. Its size, MD5 and SHA-256 matched the release metadata and pointer. The archive describes its files as Aqara OTA images. Vendor authenticity and binary contents remain unverified. [Archive provenance](https://github.com/absent42/Aqara-Firmware-Archive/blob/5b20215448a7a27270c17bd9a70cf249ebc0f172/README.md), [Release record](https://github.com/absent42/Aqara-Firmware-Archive/blob/5b20215448a7a27270c17bd9a70cf249ebc0f172/Touchscreen%20Dial%20V1/lumi.switch.acn053/1.2.4_0018/release.json), [LFS artifact](https://github.com/absent42/Aqara-Firmware-Archive/blob/5b20215448a7a27270c17bd9a70cf249ebc0f172/Touchscreen%20Dial%20V1/lumi.switch.acn053/1.2.4_0018/20260916102843_lumi.switch.acn053_AIOT_V1.2.4_0018_20260909_2beb30.bin)
+The community archive's `acn053` release record reports EU firmware `1.2.4_0018`, dated 2026-09-21, with release notes about switch and socket device support. At archive revision `5b20215448a7a27270c17bd9a70cf249ebc0f172`, the file is stored in Git LFS. The published LFS object was streamed to a checksum calculation. Its size, MD5 and SHA-256 matched the release metadata and pointer. The archive describes its files as Aqara OTA images. Vendor authenticity remains unverified. [Archive provenance](https://github.com/absent42/Aqara-Firmware-Archive/blob/5b20215448a7a27270c17bd9a70cf249ebc0f172/README.md), [Release record](https://github.com/absent42/Aqara-Firmware-Archive/blob/5b20215448a7a27270c17bd9a70cf249ebc0f172/Touchscreen%20Dial%20V1/lumi.switch.acn053/1.2.4_0018/release.json), [LFS artifact](https://github.com/absent42/Aqara-Firmware-Archive/blob/5b20215448a7a27270c17bd9a70cf249ebc0f172/Touchscreen%20Dial%20V1/lumi.switch.acn053/1.2.4_0018/20260916102843_lumi.switch.acn053_AIOT_V1.2.4_0018_20260909_2beb30.bin)
 
 | Field | Verified against the archived object |
 | --- | --- |
@@ -48,9 +48,13 @@ The community archive's `acn053` release record reports EU firmware `1.2.4_0018`
 | MD5 | `d4d99709d7cb2ef7fd8fad89c52beb30` |
 | SHA-256 | `9ae8a299a796651c95a77fffb9965f0f896cb9f8a46c0679bda8634d460d1c39` |
 
+### Offline firmware trace (2026-12-13)
+
+The archived `1.2.4_0018` image pairs `0.24.85` with accumulated-angle percent characteristics and `0.29.85` with the accumulated-angle percent characteristic for rotation while pressed. The trace established these generic descriptor mappings. A link from the dial's own knob input to a LAN report carrying either ID remains unverified. [Offline trace and reference addresses](../research/2026-12-13-firmware-lan-trace.md)
+
 ## Read-only diagnostic plan
 
-[Issue #2](https://github.com/ergo5/home-assistant-aqara-touchscreen-dial-v1-eu/issues/2) has a HomeKit entity baseline from the owner's device page. Further rotary diagnostics require a candidate interface beyond HomeKit. Device tests, configuration changes and capture on the owner's LAN require authorization.
+[Issue #2](https://github.com/ergo5/home-assistant-aqara-touchscreen-dial-v1-eu/issues/2) has a HomeKit entity baseline. The dial has no assigned Aqara Home target. A native-control trial requires a compatible target and an authorized observation point.
 
 1. **Check for an alternate local service when authorized.** Use existing discovery records or passive observation on the dial's network. Aqara LANLink looks for `_aqara-setup._tcp.local.` on hubs and some standalone devices. An advertisement from the dial would establish service discovery. Direct session support and available reports would still need evidence. [LANLink discovery source](https://github.com/absent42/Aqara-LANLink/blob/4f972bb1899e0bf0fd351e7ab3aceea7dc66b016/custom_components/aqara_lanlink/hub/mdns.py)
 2. **Observe a configured control safely if a candidate warrants it.** Use a safe, already configured compatible target and an authorized observation point that can see the dial's traffic, such as the AP or bridge. Observe at least 30 seconds idle, then three isolated single-detent turns in each direction and three safe button presses, spacing actions by at least three seconds. Record the target role, screen page, firmware, interface and relative timing. Same-segment traffic can bypass the router. Timing correlations from encrypted traffic remain hypotheses.
@@ -77,8 +81,8 @@ Conclusions:
 
 - **No shell is reachable directly.** AqaraGateway's Telnet login would need port 22 and the `lumi` root shell; both are absent. A Telnet or SSH attempt on this firmware is therefore not a viable path.
 - **LANLink is not a candidate on this unit as shipped.** The integration and its probe handshake (ECDH on the hub port) need port `59703`; the device does not listen on it, so the existing model mapping cannot be exercised.
-- **The most promising local interface is the `46817` service** and, if it can be addressed outside HomeKit, the HomeKit daemon's IP transport. Both still need a session or pairing step that has not been performed.
-- The open question for the next step is which protocol the authorization gate on `46817` (and the two silent ports) speaks, which determines whether a local, hub-free integration is reachable at all.
+- The behaviour on `46817` is consistent with the existing HomeKit IP session.
+- The roles of the other local services and their relation to dial input remain unverified.
 
 ### LANLink handshake probe (2026-12-12, continuation)
 
@@ -93,7 +97,7 @@ Silence is not disproof (the real device id or key derivation may differ), but t
 
 ### Home Assistant session status
 
-The host HA (VM 160) was confirmed, from its own socket table, to hold the long-lived TCP session to the dial's `46817` seen in the passive capture. That authenticated session remains the only working observer of the protocol; candidate decode routes (HA debug logging, session-key extraction, firmware-image static analysis) are recorded in the [field record](../research/2026-12-12-service-reconnaissance.md).
+The HA host's socket table confirmed the long-lived session to the dial on `46817`. Apple's HomeKit IP reference server defines the observed HTTP 470 response, and `aiohomekit` uses a one-minute polling interval for IP accessories. These observations support identifying this as the existing HomeKit session. [HomeKit IP reference](https://github.com/apple/HomeKitADK/blob/master/HAP/HAPIPAccessoryServer.c#L2301-L2310), [aiohomekit polling](https://github.com/Jc2k/aiohomekit/blob/4.0.1/aiohomekit/controller/ip/pairing.py#L139-L142)
 
 ### Passive capture of the existing sessions (2026-12-12)
 
@@ -106,7 +110,7 @@ A short capture on the operator's bridge recorded the sessions the host Home Ass
 | Local MQTT `1883` | Neither TCP nor UDP `1883` answers. | `AqaraGateway`'s bridge (it starts `mosquitto`) does not appear to be running on this firmware. |
 | mDNS re-check | Non-original query variant also got no answer. | Confirms conclusion above. |
 
-The active recordings are captured in the encrypted transports; the capture now contains the session from which a later decode could take its keys. The direction-bearing traffic during a turn is therefore **not** visible in cleartext and has to be decoded with the firmware's session keys.
+The capture established periodic traffic. Association between a native rotary action and a local message remains unverified.
 
 ## Feasibility gate
 

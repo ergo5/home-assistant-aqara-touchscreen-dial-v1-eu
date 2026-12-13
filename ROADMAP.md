@@ -8,13 +8,13 @@
 - [x] Record the owner's HomeKit Device baseline and HA entity inventory. [Issue #2](https://github.com/ergo5/home-assistant-aqara-touchscreen-dial-v1-eu/issues/2)
 - [x] Compare shipped LANLink rotation mappings for the Dial V1 and an Aqara knob with explicit rotation traits. [Transport evidence](docs/research-handoff.md#transport-evidence)
 - [ ] Confirm the installed unit's physical SKU and full firmware build. HA shows model `XNMB11LM` and software `1.2.4`. [Issue #1](https://github.com/ergo5/home-assistant-aqara-touchscreen-dial-v1-eu/issues/1)
-- [ ] Determine whether a device-specific local interface can expose rotation outside HomeKit. [Issue #2](https://github.com/ergo5/home-assistant-aqara-touchscreen-dial-v1-eu/issues/2)
+- [ ] Verify a direction-bearing local message from the dial outside HomeKit. The native-control trial is pending a compatible Aqara Home target. [Issue #2](https://github.com/ergo5/home-assistant-aqara-touchscreen-dial-v1-eu/issues/2)
 - [x] Authorized local service reconnaissance: full TCP/UDP scan, service and protocol probes. [Reconnaissance](docs/research-handoff.md#local-service-reconnaissance-2026-12-12)
 - [x] Rule out a reachable shell and the LANLink socket on the installed build. [Conclusions](docs/research-handoff.md#local-service-reconnaissance-2026-12-12)
 - [ ] Identify the protocol and authorization gate of the local services, anchored in the firmware image or a decoded capture. [Sessions capture](docs/research-handoff.md#passive-capture-of-the-existing-sessions-2026-12-12)
 - [x] Probe the documented LANLink handshake against the dial's open ports; rule out the stock-integration shortcut. [LANLink probe](docs/research-handoff.md#lanlink-handshake-probe-2026-12-12-continuation)
-- [x] Confirm the host Home Assistant session on the dial's `46817` as the authenticated observer. [HA session](docs/research-handoff.md#home-assistant-session-status)
-- [ ] Decode the `46817` exchange via HA debug logging, session-key extraction or firmware-image static analysis. [Next routes](research/2026-12-12-service-reconnaissance.md#direction-planned-next)
+- [x] Compare the existing session on `46817` with the HomeKit IP response and polling behaviour. [HA session](docs/research-handoff.md#home-assistant-session-status)
+- [x] Trace `0.24.85` and `0.29.85` in the archived `1.2.4_0018` image. The trace establishes generic accumulated-angle characteristics. Dial-specific LAN output remains unverified. [Offline trace](research/2026-12-13-firmware-lan-trace.md)
 
 ## Phase 1 — Feasibility
 
