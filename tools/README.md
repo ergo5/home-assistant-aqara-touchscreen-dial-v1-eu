@@ -46,11 +46,9 @@ fails the hash check. [Source attribution and limits](../research/2026-12-13-pan
 
 Use Python 3.10+ and Unicorn 2.1.4 with an authorized local copy of
 `bin/ha_driven` from either [verified archive](../research/2026-12-13-firmware-control-comparison.md#verified-images).
-Keep the binaries outside the repository. The check verifies the file hash
-and runs two isolated sets of comparisons. The first starts after source
-parsing and stops before the chosen handler. The second starts with a
-matching non-group subject and stops before any delivery call. It uses
-synthetic records, string comparisons and a substitute local identifier.
+Keep the binaries outside the repository. The tool verifies the file hash
+and runs four isolated sets of comparisons with synthetic inputs. It uses
+substitutes for string comparisons and the local identifier getter.
 It needs no device, pairing data or network.
 
 ```sh
@@ -58,6 +56,14 @@ python3 tools/check_panel_dispatch.py /path/to/dial/bin/ha_driven
 python3 tools/check_panel_dispatch.py /path/to/s100/bin/ha_driven
 ```
 
-Each run should report eight passing dispatch cases and six passing routing
-cases. Only `20.5.85` should select `devControl` in the first set.
-[Cases and interpretation](../research/2026-12-14-panel-target-routing.md#offline-control)
+Each build should pass 23 cases. No test calls a delivery handler or changes
+a configuration file.
+
+| Comparison | Cases | Scope |
+| --- | ---: | --- |
+| Resource dispatch | 8 | Starts after source parsing. Only `20.5.85` selects `devControl` in this set. |
+| Configuration | 4 | Assumes an existing record and checks when a matching time skips an add. |
+| Target routing | 6 | Assumes a matching non-group subject and stops before delivery. |
+| LAN names | 5 | Compares two recognized labels and three controls. No packets are constructed. |
+
+[Resource and routing cases](../research/2026-12-14-panel-target-routing.md#offline-control) · [Configuration and LAN name cases](../research/2026-12-14-panel-configuration.md#offline-controls)

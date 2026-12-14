@@ -90,6 +90,12 @@ The Dial can save and load panel configuration records in `device_control.conf`.
 
 For a light already assigned to a panel, compare the target reports from turns and an icon tap. The outer ID may disappear during local processing. The unassigned panel can still support the settings-list comparison, which tests a separate question about navigation. [Observation plan](../research/2026-12-14-panel-target-routing.md#what-to-measure-next)
 
+### Panel configuration and LAN subscriptions (2026-12-14)
+
+In the Dial V1 EU archive, `cloud_aiot` can forward a panel configuration change to both the screen and the automation process. The `add_subscribe` action associates a target and resource with the panel. Its record can influence later controls. The LAN subscription handler uses separate storage. On both the Dial and S100, the tested LAN dispatcher recognized its subscription operation and reached the unrecognized branch for the panel configuration name, `add_subscribe` and `20.5.85`. Nine additional synthetic cases passed per build. [Configuration trace and tests](../research/2026-12-14-panel-configuration.md)
+
+This explains one way to provision a target. Whether the panel needs the cloud at runtime remains open. No supported way to register Home Assistant for physical turns emerged from these comparisons. The catalogue's `8.0.2339` device list has no verified link to either saved file.
+
 ### Aqara Open Platform resource catalogue (2026-12-13)
 
 The owner registered a developer account and authorized the project against their own Aqara account for a read-only catalogue lookup on the Europe server. Requests used `query.resource.info`, signed with the documented rule; the `Keyid` must keep its console `K.` prefix, otherwise the platform returns code 106.
@@ -135,7 +141,7 @@ The owner authorized direct network tests. Scans ran from the operator's Proxmox
 | --- | --- | --- |
 | ICMP | Host answers echo requests on the LAN. | Network stack is up. |
 | Full TCP scan (65,535 ports, SYN) | Exactly three open ports: `22350`, `22352`, `46817`. All other ports actively reset (`closed`, not filtered). | A minimal service set. No SSH, Telnet, HTTP on 80/443, RTSP, MQTT, or the LANLink hub port `59703`. |
-| UDP scan (top 300) | Only `5353` open. `59703` and `5683` (CoAP) closed. | No CoAP and no LANLink listening socket. |
+| UDP scan (top 300) | Only `5353` open. `59703` and `5683` (CoAP) closed. | No listener observed on those two ports. This leaves [outbound CoAP and conditional LAN handling](../research/2026-12-14-panel-configuration.md#separate-lan-handling) open. |
 | `46817/tcp` | Plain TCP; a raw line request returns `HTTP/1.1 470 Connection Authorization Required` with no body. | A small HTTP-like service that expects an authorized session and then dumps the connection. TLS on the same port fails. |
 | `22350/tcp`, `22352/tcp` | Accept, stay silent, never close on their own. TLS ClientHello on top gets no ServerHello and the socket is dropped. A bare MQTT `CONNECT` is accepted and acknowledged at TCP level but unanswered. | Binary, request-driven services. Not MQTT, not TLS. |
 | `46817` fingerprint | `nmap -sV` guesses "http"; one scanner fingerprints it as an IKEA Tradfri controller `httpd`. | Consistent with a small embedded HTTP server, but not proof. |

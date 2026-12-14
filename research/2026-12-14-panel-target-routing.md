@@ -27,7 +27,7 @@ The Dial can load saved records at startup and persist changes after panel confi
 | Read on initialization | `LanUdp` initialization calls `0xd25bc` at `0x9410a`, reaching `0xce588`. The loader resolves the name at `0xce5be–0xce5c0`, checks for the file at `0xce5c6` and can read it at `0xce5fa`. A missing file returns before record parsing. |
 | Save after configuration | `OpPanelConfig` has an execute entry at `0xf8eac` pointing to `0xa98d8`. It calls `0xd406c`, which checks operations including `add_subscribe` and `del_subscribe`. After processing records it can call `0xd105c` at `0xd44e0`. That routine resolves the same filename at `0xd183e–0xd1840`, serializes the data and invokes the file writer at `0xd186c`. |
 
-This separates panel configuration from the action report. A saved record could affect later writes. We have no evidence here of a supported third-party configuration method or of which controller can populate a record. No file on a running panel was read or changed.
+The [configuration follow-up](2026-12-14-panel-configuration.md) traces a producer of these records through `cloud_aiot` and compares it with a separate LAN subscription handler. No file on a running panel was read or changed.
 
 ## Which route can carry the write?
 
@@ -55,7 +55,7 @@ Use the [verified archives](2026-12-13-firmware-control-comparison.md#verified-i
 | Dial V1 `1.2.4_0018` | 2489448 | `lib/libha_auto.so` | `c3cd8cad0958d39659d3678510133b36802916c27e4e59650d6da614a28538b5` |
 | S100 `lumi.switch.acn066` `1.2.0_0005` | 2492008 | `bin/ha_driven` | `236198e342f331f66249faf267a8314c3dc61faa9930f46eae486a9ad47522c2` |
 
-The [Unicorn 2.1.4 check](../tools/README.md#compare-the-two-panels-resource-dispatchers) runs two isolated tests. The first starts at `0xd4ef0` on the Dial and `0xd4918` on the S100. It runs only the comparison blocks, substitutes string equality and stops before each handler. All eight cases passed on each build.
+The [Unicorn 2.1.4 tool](../tools/README.md#compare-the-two-panels-resource-dispatchers) includes two checks for this trace. The first starts at `0xd4ef0` on the Dial and `0xd4918` on the S100. It runs only the comparison blocks, substitutes string equality and stops before each handler. All eight cases passed on each build.
 
 | Synthetic resource | Result on both builds |
 | --- | --- |
