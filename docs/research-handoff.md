@@ -21,7 +21,7 @@ The Zigbee2MQTT Display Switch V1 EU issue and its converters identify `lumi.swi
 | Interface | What the sources establish | What remains open for the dial |
 | --- | --- | --- |
 | Wi-Fi and Bluetooth | The EU manual documents 2.4/5 GHz Wi-Fi and Aqara Home's Bluetooth-assisted MagicPair onboarding. Aqara advertises standalone Wi-Fi operation. [EU manual](https://cdn.shopify.com/s/files/1/0710/9220/7830/files/V1_EN.pdf?v=1737544531), [Aqara EU store](https://eu.aqara.com/products/aqara-touchscreen-dial-v1) | A documented Bluetooth runtime event service and a direct Aqara LAN event API for this model remain unverified. |
-| HomeKit over IP | Aqara's FAQ specifies two wired switches and six wireless mini switches over HomeKit for the wall version. The owner's HA page shows those controls plus temperature and humidity. [Aqara EU store FAQ](https://eu.aqara.com/products/aqara-touchscreen-dial-v1), [HA HomeKit Device](https://www.home-assistant.io/integrations/homekit_controller/) | The product sheet excludes rotation from third-party systems, and the full published characteristic list — including Hidden services — now confirms it: **the accessory exposes no rotary characteristic at all**. The same list found an undocumented vendor firmware-update control point, reported to the vendor and withheld pending coordinated disclosure. [Hidden services](../research/2026-12-14-homekit-hidden-services.md) [EU product sheet, footnote 3](https://manuals.plus/m/02274cf6d3c72dfc68c2dbc2a0bf1bff655e6a8d27cdb2176d8dc79aa2a38c46.pdf#page=2) |
+| HomeKit over IP | Aqara's FAQ specifies two wired switches and six wireless mini switches over HomeKit for the wall version. The owner's HA page shows those controls plus temperature and humidity. [Aqara EU store FAQ](https://eu.aqara.com/products/aqara-touchscreen-dial-v1), [HA HomeKit Device](https://www.home-assistant.io/integrations/homekit_controller/) | The product sheet excludes rotation from third-party systems, and the full published characteristic list — including Hidden services — now confirms it: **the accessory exposes no rotary characteristic at all**. The same list found an undocumented vendor firmware-update control point that any paired controller can reach and that is now published in full. [Hidden services](../research/2026-12-14-homekit-hidden-services.md) [EU product sheet, footnote 3](https://manuals.plus/m/02274cf6d3c72dfc68c2dbc2a0bf1bff655e6a8d27cdb2176d8dc79aa2a38c46.pdf#page=2) |
 | Matter | Aqara's EU manual mentions Matter. The CSA ledger has a same-name record for part `SK015`, VID/PID `4447/4256` (`0x115F/0x10A0`). Its version index returned HTTP 404. The `acn053` archive model record has an empty Matter PID field. [EU manual](https://cdn.shopify.com/s/files/1/0710/9220/7830/files/V1_EN.pdf?v=1737544531), [CSA model record](https://on.dcl.csa-iot.org/dcl/model/models/4447/4256), [CSA version index](https://on.dcl.csa-iot.org/dcl/model/versions/4447/4256), [Archive model record](https://github.com/absent42/Aqara-Firmware-Archive/blob/5b20215448a7a27270c17bd9a70cf249ebc0f172/Touchscreen%20Dial%20V1/lumi.switch.acn053/model.json) | A link from `SK015` to `DS-K01D` on firmware `1.2.4_0018` remains unverified. Native commissioning, bridge exposure and rotary events remain unverified for this model. |
 | Zigbee | The EU manual and the store's summary specs list Zigbee/IEEE 802.15.4. The store's detailed specs list Wi-Fi and Bluetooth, and its FAQ describes a hub for configuring other Aqara Zigbee devices. The EU manual's onboarding steps cover Aqara Home over Wi-Fi. [EU manual](https://cdn.shopify.com/s/files/1/0710/9220/7830/files/V1_EN.pdf?v=1737544531), [Aqara EU store](https://eu.aqara.com/products/aqara-touchscreen-dial-v1) | A supported coordinator-joining mode and exact-model Zigbee2MQTT definition or ZHA quirk remain unverified. The Zigbee listing alone leaves the pairing mode unresolved. |
 | Aqara LANLink | The community integration has an exact-model catalogue entry. Version `0.5.4` maps two on/off traits, three electrical measurements and six button-event traits. Its architecture documents cloud calls at setup, startup and tunnel reconnect. It supports hub relay for some Wi-Fi devices, and its config flow also recognizes standalone tunnel hosts. [Manifest](https://github.com/absent42/Aqara-LANLink/blob/4f972bb1899e0bf0fd351e7ab3aceea7dc66b016/custom_components/aqara_lanlink/manifest.json), [Model data](https://github.com/absent42/Aqara-LANLink/blob/4f972bb1899e0bf0fd351e7ab3aceea7dc66b016/custom_components/aqara_lanlink/device/models/switch_acn053/data.json), [Architecture](https://github.com/absent42/Aqara-LANLink/blob/4f972bb1899e0bf0fd351e7ab3aceea7dc66b016/docs/architecture.md), [Config flow](https://github.com/absent42/Aqara-LANLink/blob/4f972bb1899e0bf0fd351e7ab3aceea7dc66b016/custom_components/aqara_lanlink/config_flow.py) | Direct tunnel hosting by the Dial V1 EU is unverified. The cloud calls leave the project's offline startup and recovery criteria unmet for the documented integration. |
@@ -199,8 +199,8 @@ in the [protocol record](../research/2026-12-14-property-service-protocol.md).
 ## Hidden HomeKit services and the installed build (2026-12-14)
 
 The accessory database Home Assistant already stores was read with `jq` through
-the hypervisor guest agent. The device was not contacted and pairing material was
-not extracted.
+the hypervisor guest agent. The device was not contacted for that step and pairing
+material is not reproduced.
 
 The published database contains 17 services. Home Assistant maps 15 of them and
 the two remaining Aqara services carry the Hidden flag on every characteristic,
@@ -212,19 +212,26 @@ Two conclusions follow. First, **the HomeKit transport publishes no rotary
 characteristic of any kind**, which closes the "Home Assistant hides a rotary
 service" hypothesis against the complete list rather than the mapped subset.
 Second, the accessory's own firmware-update entry point is reachable from any
-paired HomeKit controller, and the device-side path behind it does not appear to
-perform the integrity check its naming suggests. The field inventory, permissions
-and the reverse-engineered code path are **withheld pending coordinated
-disclosure**; they are kept in a local embargoed note (`research/embargo/`,
-excluded by `.gitignore`) and reported to the vendor. Nothing on that interface
-was exercised and no write was attempted. See the
-[published record](../research/2026-12-14-homekit-hidden-services.md).
+paired HomeKit controller, and the device-side path behind it does not perform the
+integrity check its naming suggests. The payload, checksum gate, transport
+details, status machine and the `fw_manager.sh -n` burn call are published in full
+in the [record](../research/2026-12-14-homekit-hidden-services.md); the owner
+released the material for open publication, so the earlier embargo note is
+redundant.
 
-The build question is settled by the Aqara app: the unit runs **`1.2.4_0018`**,
-the image used for all offline firmware work. Home Assistant's stored record still
-shows an older `Software Number`, which is treated as a stale cache until a re-read
-confirms otherwise. The serial console procedure and the `post_init.sh` hook remain
-to be re-checked against the live build before any hardware step.
+That control point was then exercised, four writes, over a separate HAP connection
+opened with the pairing Home Assistant already holds. The flat JSON document is
+accepted and starts a transfer from a plain HTTP server; the app's `sDev` envelope
+is rejected. A 1 KB random file reached the device, nothing was flashed, and the
+unit then stopped accepting further attempts — the guards in the start routine, an
+inference from the code, not an observed error. Clearing that state needs a reboot,
+which was unavailable in the evening session.
+
+Two live reads also settled open points: `Software Number` is **`1.2.4_0018`**, so
+the stored `1.2.0_0006.0021` was only a stale cache, and `Lumi Did` is
+`lumi1.54ef4474aa79`, the value the payload has to carry. The serial console
+procedure and the `post_init.sh` hook remain to be re-checked against the live
+build before any hardware step.
 
 ## Feasibility gate
 

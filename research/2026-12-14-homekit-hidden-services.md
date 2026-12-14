@@ -4,10 +4,14 @@
 
 Read-only inspection of the accessory database Home Assistant already stores for
 the owner's dial, at `<config>/.storage/homekit_controller-entity-map`. The file
-was queried with `jq` through the hypervisor guest agent. The device was not
-contacted, no request was sent to it, and no Home Assistant entity, device or
-configuration was changed. Pairing material was not extracted, and device
-identifiers are reported as field name and length only.
+was queried with `jq` through the hypervisor guest agent. No Home Assistant
+entity, device or configuration was changed. Pairing material is not reproduced
+here, only the derived identifiers.
+
+The record was extended the same evening by the [live write test](#first-live-write-test-2026-12-14),
+which did contact the device: reads first, then four writes to the control point,
+over a separate HAP connection opened with the pairing Home Assistant already
+holds. Everything up to that section is static or stored-database material.
 
 This is a different evidence class from the earlier HomeKit observations. The
 device page in Home Assistant shows the entities the integration maps. The stored
@@ -57,32 +61,234 @@ Consequences:
 
 Correction, added after the owner updated the unit: the Aqara app now shows the
 installed build as **`1.2.4_0018`**, the image analysed offline. The `Software
-Number` value `1.2.0_0006.0021` in the stored Home Assistant record was read before
-that update and was not refreshed: a re-read is needed to confirm the HomeKit view
-has moved on. The HomeKit `Firmware Revision` value `1.2.4` does not identify a build
-on its own, which is why the app string is the reference.
+Correction from the live read of 2026-12-14: the accessory reports
+`Software Number` as **`1.2.4_0018`**, so the stored `1.2.0_0006.0021` was purely
+a stale cache and the HomeKit view has moved on with the app update. The HomeKit
+`Firmware Revision` value `1.2.4` does not identify a build on its own, which is
+why the app string is the reference.
 
-## Withheld pending coordinated disclosure
+## The hidden services in full
 
-Services 17 and 18 also expose a vendor maintenance control point that is writable
-by any paired HomeKit controller, including the pairing this project's own Home
-Assistant instance already holds, and the firmware-update path behind it on the
-device side does not behave as its own integrity check would suggest.
+The owner has released this material for open publication; it is no longer held
+under embargo. Service and characteristic instance IDs below are the physical
+IIDs (`service * 4096 + index`). Values marked "live" were read from the device
+on 2026-12-14; the rest come from the stored database.
 
-Field names, permissions, observed values and the analysis of the device-side code
-path are **not published here**. They are recorded in a local embargoed note
-(`research/embargo/`, excluded from this repository by `.gitignore`) and are being
-reported to the vendor under coordinated disclosure. This project will not exercise
-that control point on the owner's unit, and no write was attempted.
+Service 17, `9715BF53-AB63-4449-8DC7-2785D617390A`:
 
-The decision to withhold is about the vendor having time to fix it, not about the
-existence of the finding: the existence is stated above, and it does not affect the
-conclusion that HomeKit cannot deliver dial rotation on this model.
+| IID | Characteristic | Format | Permissions | Observed |
+| --- | --- | --- | --- | --- |
+| 1114123 | Software New Status | int (−65535…65535) | read, notify, hidden | `-2` in the stored record, `-1` read live |
+| 1114124 | Software New URL | string | **write**, hidden | write-only, empty |
+| 1114125 | Software New Checksum | string | **write**, hidden | write-only, unset |
+| 1114126 | Software Number | string | read, hidden | `1.2.0_0006.0021` stored, **`1.2.4_0018` live** |
+| 1114127 | Software Behavior | string | read, hidden | `lumi.switch.acn053` |
+| 1114128 | Selected IoT Platform | uint8 (0…4) | read, hidden | `1` |
+| 1114129 | Run Scene | string | **write**, hidden | unset |
+
+Service 18, `F49132D1-12DF-4119-87D3-A93E8D68531E`:
+
+| IID | Characteristic | Format | Permissions | Observed |
+| --- | --- | --- | --- | --- |
+| 1179650 | Country Domain | string | read, **write**, hidden | empty |
+| 1179651 | Lumi Did | string | read, hidden | `lumi1.54ef4474aa79` (read live) |
+| 1179652 | Lumi Bindkey | string | **write**, hidden | unset |
+| 1179653 | Lumi Bindstate | bool | read, hidden | `true` |
+| 1179654 | Selected Lumi Bindtype | uint8 (0…5) | read, hidden | `1` |
+
+`Run Scene` executes a scene reference on the panel, `Lumi Bindkey` plus the
+readable `Lumi Did` are the account-binding pair, and `Country Domain` takes a
+region string. Those three are ordinary vendor plumbing. The interesting part is
+`Software New URL` with `Software New Checksum` behind it: a firmware-install
+control point that the accessory accepts from **any paired HomeKit controller**,
+including a pairing the owner already holds.
+
+## What the device does with a write to it
+
+The setter does not take a URL string. It parses a JSON document and rejects
+anything without the expected keys with vendor code `3007`. Two parser shapes
+exist in the image: a flat document with `did`, `filePath`, `fileSize`,
+`firmwareMD5`, `firmwareType` and `firmwareVersion` at top level (entry `0x2b4618`
+and its twin `0x2b468c`), and the cloud envelope the app relays, an `sDev` array
+with one `did` per device and a `firmware` array per device (entry `0x2b4700` and
+twin `0x2b4744`). Both funnel into the same core (`0x2b4418` flat, `0x2b4194` per
+sDev entry → `0x2b4788`), which extracts the fields, compares versions and calls
+the start routine `0x2b4d40`. Which shape a given write reaches is not settled:
+an `sDev` document was answered with `3007`, which a flat-only parser would also
+return.
+
+The flat form, which is the one a direct write can actually use:
+
+```json
+{"did":"<Lumi Did>","filePath":"http://host/path/file.bin",
+ "fileSize":"<bytes as decimal string>",
+ "firmwareMD5":"<32 or 64 hex>","firmwareVersion":"1.2.4_0018"}
+```
+
+`firmwareType` is optional and defaults to `"main"` (`0x2c76d8`); only `main`
+reaches the burn, and only a non-null type skips the `access()` probe on the
+staged path (`0x2b4d56`). `firmwareVersion` must carry all four components: the
+setter parses it as `%u.%u.%u_%u`, parses the running firmware the same way minus
+the build, and rejects a lower version or build with vendor code `3001`
+(`0x2b4518`–`0x2b45c6`). Sending `1.2.4` alone therefore counts as build `0` and
+is refused against an installed `0018`.
+
+The sDev form (log format at `0x47ffa8`:
+`did=…; type=…; md5=…; ver=…; type=…; size=…; url=…`) is the app's, and it reads
+the same fields one level deeper plus `firmwareCRC32` as the size:
+
+```json
+{"sDev":[{"did":"<Lumi Did>","firmware":[{
+  "filePath":"http://host/path","firmwareCRC32":"<size>",
+  "firmwareMd5":"<32 or 64 hex>","firmwareType":"main",
+  "firmwareVersion":"1.2.4_0018"}]}]}
+```
+
+The first live test showed the flat form is accepted and starts the transfer while
+this sDev envelope is rejected with HAP `-70410` (vendor `3007`), so the exact
+key names and types of the sDev parser are still open; see
+[the live test](#first-live-write-test-2026-12-14) below.
+
+`did` must equal `persist.sys.did`, otherwise the entry is rejected before any
+transfer (`0x2c7e74`). The fetch task (`0x2c7b04`) builds the staged path
+`<dfu_path>/<did>_dfu.bin` (`/data/dfu` by default), sends `Host`,
+`Connection: keep-alive`, `User-Agent: Aqara Hub/1.0.0`, with a 180 s timeout and
+three retries, and calls `dfu_pre.sh` through `system()` **before** the first byte
+arrives (`0x2c8136`, wrapper `0x329ac`).
+
+Two transport details matter for an attacker model:
+
+- The scheme is compared against `"https"` (`0x2c7c2c`) but only selects the socket
+  type: TLS via `bufferevent_openssl_socket_new` (`0x2c7c96`) or plain via
+  `bufferevent_socket_new` (`0x2c7ec8`). **Plain HTTP is accepted.**
+- On the TLS branch an `SSL_CTX` and `SSL` are created (`0x2c7c64`, `0x2c7c72`) and
+  SNI is set, but neither `SSL_CTX_set_verify` nor
+  `SSL_CTX_load_verify_locations` is called, so the certificate is not validated.
+  HTTPS is encrypted but unauthenticated.
+
+Responses must be HTTP `200`; a `Content-Length` header is used only when the
+payload supplied no length, and body chunks are written with `fwrite`. On success
+the stream is flushed and closed and the file is `chmod`ed to `0744` (`0x2c6e3a`).
+`dfu_post.sh` is invoked from the evhttp error callback for the event types
+`0x0a`–`0x0c` (`0x2c6f36`).
+
+`dfu_pre.sh` and `dfu_post.sh` do not exist on the shipped rootfs; each invocation
+therefore returns `127` from the shell and has no observable effect.
+
+## The checksum field is the only gate
+
+`0x2c6fc8` hashes the staged file and compares the result with the string supplied
+in the write:
+
+- the algorithm is selected by the supplied string's length — 64 hex characters
+  select SHA-256 (`0x2c698c`, file streamed through `SHA256_Update`), anything else
+  selects MD5 (`0x34234`), even though every log line and field name says md5;
+- the comparison is `strcasecmp` (`0x2c713c`), so case does not matter;
+- equal → status `9`, not equal → status `8`. A string shorter than two characters
+  is trivially rejected.
+
+The status field is what decides whether anything is written to NAND. The event
+handler (`0x2b504c`) dispatches by status:
+
+| Status | Meaning in the code | Action |
+| --- | --- | --- |
+| 1 | progress | report only |
+| 2, 3 | intermediate | none |
+| 4, 5 | fetch failed / non-200 / short write | vendor error `3005`, cleanup, no flash |
+| 6 | transfer complete | run the checksum → emits 8 or 9 |
+| 7 | intermediate | none |
+| 8 | **checksum mismatch** | vendor error `3016`, cleanup, **no flash** |
+| 9 | **checksum match** | `fw_manager.sh -n <staged path> &` (`0x2c8700`, spawn helper `0x32cf4`) |
+| 10 | burning | status only |
+| 11 | burn stage | status only |
+
+So a deliberately wrong checksum downloads the image, fails at `0x2c6fc8`, reports
+`3016` and returns without touching flash. That makes a dry run against the same
+build safe in the sense that only `/data` is written.
+
+## What the burn does once status 9 is reached
+
+`-n` is the script's own "ignore sign" switch: `updater()` (`fw_manager.sh:2164`)
+reads `local sign="0"` and sets `1` only for `-s`, so `fw_manager.sh -u -n <path>`
+unpacks without any RSA signature check. It then:
+
+1. `update_prepare` — deletes the OTA scratch directories, drops caches, kills the
+   application and GUI monitors, checks free space;
+2. `update_unpack` — `fw_unpack` the container, i.e. only the container's own
+   integrity, with no vendor signature;
+3. `update_start` — `check_env`, then `ota_radar`, which flashes the MG24 over
+   `ttyS1` with `knob_update`; then `ota_kernel` and `ota_rootfs`, which write the
+   active kernel slot and the inactive rootfs slot, erase first and verify by
+   reading back and comparing MD5 without retrying past two attempts;
+4. `update_done` — rewrites `bootcmd`/`bootargs` to prefer the new slot with the
+   old one still in the command line as fallback, deletes the package and reboots.
+
+No version comparison and no anti-rollback check exist **in the script** (`ota_radar`
+even carries a `# todo check version`). The only version gate is the setter in
+`ha_master` (`3001`, four-component compare), and it constrains the declared
+`firmwareVersion` string, not the image: any container that unpacks can replace
+the installed build once the JSON says the version is not lower. Recovery rests on
+the A/B slots and on the Aqara app, not on the device validating the image.
+
+## First live write test (2026-12-14)
+
+Four writes were made to `Software New URL` with a plain HTTP server on the
+hypervisor (`192.168.70.6:8899`), serving random bytes so nothing could unpack
+even if a burn were reached.
+
+| # | Payload | Result |
+| --- | --- | --- |
+| 1 | flat form, 1024 B file, 64 zero characters as checksum | write accepted (empty HAP response), **one `GET /dryrun.bin` in the server log within seconds** |
+| 2 | identical payload repeated | accepted, **no** second `GET` |
+| 3 | flat form, different 2048 B file, new name | accepted, no `GET` |
+| 4 | `sDev` envelope, 4096 B file | HAP `-70410` "invalid value in a write request" (vendor `3007`), no `GET` |
+
+`Software New Status` was polled every 0.5 s throughout and stayed at `-1`;
+notifications were not subscribed, so a sub-second `6` → `8` transition cannot be
+excluded. `Software Number` still reads `1.2.4_0018`, and a 1024-byte random blob
+cannot unpack, so **nothing was flashed and no slot was touched**.
+
+Reading of the sequence:
+
+- the flat form, not the `sDev` envelope, is what a direct characteristic write
+  takes, and it does start the fetch;
+- the silent accepts that follow it fit the busy guards rather than a parse
+  failure: the start routine returns early when its active flag (`ctx+156`) or
+  `sys.matter_dfu_pending` is set (`0x2b4d40`, both reported as vendor `3004`),
+  while a setter-level error does surface, as attempt 4 proves;
+- so after an aborted attempt the unit appears to hold state that blocks further
+  attempts. `sys.matter_dfu_pending` is a `sys.*` property, which a reboot clears;
+  `persist.app.dfu_pending` survives one. No way to clear either was found from
+  the HomeKit side.
+
+One detail to re-check next time: the request arrived with source `192.168.70.6`,
+the server's own address, not the panel's `192.168.70.175`. Header capture was
+added afterwards and the attempt is worth repeating with a packet count, so the
+client address is not taken on trust.
+
+## Risk accepted by a test
+
+Writing the same `1.2.4_0018` image changes nothing functionally, but the burn is a
+real one: kernel and rootfs are erased and rewritten, the MG24 gets reflashed, and
+the unit reboots. Failure modes are a failed read-back, an interrupted write and a
+boot from a half-written slot; the second slot, the old `bootcmd` fallback and the
+app's own OTA remain. Without UART there is still no local un-brick, so a hard
+brick means RMA or a later serial session.
 
 ## Limits
 
-- Values are those Home Assistant last read or received as events. The software
-  status field holds a negative sentinel whose meaning was not interpreted.
-- A stored database can be older than the accessory. It reflects the pairing Home
-  Assistant holds; the live `/accessories` response was not fetched, and a re-read
-  after the 2026-12-14 update has not yet happened.
+- The status numbering above comes from the code, not from an observed run: no
+  transition past `-1` was caught, because notifications were not subscribed and
+  the polling interval was too coarse for a 1 KB transfer.
+- Whether attempt 1 reached the checksum comparison and reported `3016` is
+  therefore unproven. What is proven is that the write path is live and that a
+  transfer starts.
+- `dfu_pre.sh` and `dfu_post.sh` are absent from the rootfs, so their content and
+  side effects are unknown.
+- The exact `sDev` key names and their types are still open; only the flat form has
+  been exercised.
+- The busy state after an aborted attempt was not cleared, so the guard reading is
+  an inference from the code, not an observed error code. A reboot is the next
+  step, followed by a single instrumented repeat.
+- Everything about the burn is still static analysis of `1.2.4_0018`; no reflash
+  has been attempted.

@@ -222,7 +222,7 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Coordinated disclosure: full details of the vendor maintenance interface found on
-# the accessory are kept out of the public record until Aqara has a patch. See
-# research/README.md for the summary and the embargo note.
+# Working copies and drafts for the vendor maintenance interface found on the
+# accessory. The details are published in research/2026-12-14-homekit-hidden-services.md;
+# this directory holds the unredacted working notes and the unsent vendor report.
 research/embargo/
