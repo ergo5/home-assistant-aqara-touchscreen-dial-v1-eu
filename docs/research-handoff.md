@@ -10,7 +10,7 @@ The 2026-12-12 review for [issue #1](https://github.com/ergo5/home-assistant-aqa
 | EAN | Distributor listing for `AK140EUW01` gives `6975833357482`. | [Aqara Benelux listing](https://aqarabenelux.com/Aqara-Touchscreen-Dial-V1/AK140EUW01) |
 | Aqara model ID | The iOS Device Control SDK lists Touchscreen Dial V1 as `lumi.switch.acn053`. The Android list calls the same ID Starry Knob V1. | [iOS device list](https://opendoc.aqara.cn/en/docs/SDKDevelopment/IOSDevelopmentGuide/Equipmentcontrol/DeviceControlSDKSupportedDeviceList.html), [Android device list](https://opendoc.aqara.com/en/docs/SDKDevelopment/AndroidDevelopmentGuide/Equipmentcontrol/DeviceControlSDKSupportedDeviceList.html) |
 | HomeKit-reported model | The owner's HA device page displays `XNMB11LM`. Aqara's mainland China manual uses that identifier for the Starry Knob V1. The physical label and SKU of the observed unit remain unconfirmed. | Owner's HA device page, [Aqara mainland China manual](https://static-resource.aqara.com/temp/%E7%B9%81%E6%98%9F%E5%A6%99%E6%8E%A7%E6%97%8B%E9%92%AEV1%E8%AF%B4%E6%98%8E%E4%B9%A6_1718594255132.pdf#page=7) |
-| Firmware | HA displays software `1.2.4` and hardware `1.0`. The accessory's own hidden `Software Number` characteristic reports the full build as `1.2.0_0006.0021`, which is **older than every archived EU release** (`1.2.3_0002`, `1.2.4_0016`, `1.2.4_0017`, `1.2.4_0018`). The offline image work below therefore describes a newer build than the installed one. | Owner's HA device page, [hidden-services record](../research/2026-12-14-homekit-hidden-services.md), [Archived release record](https://github.com/absent42/Aqara-Firmware-Archive/blob/5b20215448a7a27270c17bd9a70cf249ebc0f172/Touchscreen%20Dial%20V1/lumi.switch.acn053/1.2.4_0018/release.json) |
+| Firmware | HA displays software `1.2.4` and hardware `1.0`. The Aqara app reports the installed build as `1.2.4_0018` (up to date, 2026-12-14), which is the image analysed offline. Home Assistant's stored accessory record still shows the hidden `Software Number` as `1.2.0_0006.0021`; that value predates the update and needs a HomeKit re-read to refresh. | Owner's HA device page, [hidden-services record](../research/2026-12-14-homekit-hidden-services.md), [Archived release record](https://github.com/absent42/Aqara-Firmware-Archive/blob/5b20215448a7a27270c17bd9a70cf249ebc0f172/Touchscreen%20Dial%20V1/lumi.switch.acn053/1.2.4_0018/release.json) |
 
 On 2026-12-12 the owner confirmed HomeKit Device as the dial's sole integration in Home Assistant. The device page showed two switches, six button event entities, temperature and humidity sensors, and the Identify diagnostic control. One button displayed a recorded single press. The page showed no rotary entity. This observation covers the visible entity inventory on the existing pairing.
 
@@ -220,11 +220,11 @@ excluded by `.gitignore`) and reported to the vendor. Nothing on that interface
 was exercised and no write was attempted. See the
 [published record](../research/2026-12-14-homekit-hidden-services.md).
 
-The same read settles roadmap issue #1: `Software Number` reports the installed
-build as **`1.2.0_0006.0021`**, which is older than the `1.2.4_0018` archive used
-for all offline firmware work. Everything derived from that image — including the
-serial console procedure and the `post_init.sh` hook — has to be re-checked against
-the installed build before it is applied.
+The build question is settled by the Aqara app: the unit runs **`1.2.4_0018`**,
+the image used for all offline firmware work. Home Assistant's stored record still
+shows an older `Software Number`, which is treated as a stale cache until a re-read
+confirms otherwise. The serial console procedure and the `post_init.sh` hook remain
+to be re-checked against the live build before any hardware step.
 
 ## Feasibility gate
 

@@ -55,15 +55,12 @@ Consequences:
 
 ## Installed build differs from the analysed image
 
-`Software Number` on the accessory reports `1.2.0_0006.0021`. The verified archive
-revisions for `lumi.switch.acn053` are `1.2.3_0002`, `1.2.4_0016`, `1.2.4_0017` and
-`1.2.4_0018`. The offline firmware work in this repository therefore describes a
-**newer** build than the one running on the owner's unit, and the HomeKit `Firmware
-Revision` value `1.2.4` does not identify a build on its own.
-
-This answers the open roadmap question about the installed firmware, with a
-correction: the unit is not on `1.2.4_0018`. Any procedure taken from the analysed
-image must be re-validated against the installed build before it is applied.
+Correction, added after the owner updated the unit: the Aqara app now shows the
+installed build as **`1.2.4_0018`**, the image analysed offline. The `Software
+Number` value `1.2.0_0006.0021` in the stored Home Assistant record was read before
+that update and was not refreshed: a re-read is needed to confirm the HomeKit view
+has moved on. The HomeKit `Firmware Revision` value `1.2.4` does not identify a build
+on its own, which is why the app string is the reference.
 
 ## Withheld pending coordinated disclosure
 
@@ -87,4 +84,5 @@ conclusion that HomeKit cannot deliver dial rotation on this model.
 - Values are those Home Assistant last read or received as events. The software
   status field holds a negative sentinel whose meaning was not interpreted.
 - A stored database can be older than the accessory. It reflects the pairing Home
-  Assistant holds; the live `/accessories` response was not fetched.
+  Assistant holds; the live `/accessories` response was not fetched, and a re-read
+  after the 2026-12-14 update has not yet happened.
