@@ -2,6 +2,8 @@
 
 The 2026-12-12 review for [issue #1](https://github.com/ergo5/home-assistant-aqara-touchscreen-dial-v1-eu/issues/1) used public documentation, source code and firmware archive metadata. Local rotary events remain unverified. The project aims to expose clockwise, counterclockwise and available button events in Home Assistant with stock firmware, local runtime and no additional Aqara hub.
 
+Aqara Technical Support answered the operating-mode question directly. A third-party controller cannot receive a local CW/CCW event on the EU model under the requested stock, hub-free and offline conditions. Rotary integration development is on hold. [Owner-supplied reply and decision](../research/2026-12-14-local-rotary-decision.md)
+
 ## Device identity and current baseline
 
 | Identifier | Finding | Source |
@@ -96,6 +98,10 @@ In the Dial V1 EU archive, `cloud_aiot` can forward a panel configuration change
 
 This explains one way to provision a target. Whether the panel needs the cloud at runtime remains open. No supported way to register Home Assistant for physical turns emerged from these comparisons. The catalogue's `8.0.2339` device list has no verified link to either saved file.
 
+### Resource updates and switch clicks (2026-12-14)
+
+ResourceSpace checks a report against its device and resource index. DeviceControl then checks the subscriber record. Two angle candidates and an invented resource passed the same comparisons when supplied with matching synthetic records. Separately, nine switch selectors in the Dial's click handler produced internal reports, including two resource IDs used for angles on a different model. A producer for a LAN report carrying signed turns on the EU Dial remains unidentified. [Firmware trace and offline checks](../research/2026-12-14-resource-space.md)
+
 ### Aqara Open Platform resource catalogue (2026-12-13)
 
 The owner registered a developer account and authorized the project against their own Aqara account for a read-only catalogue lookup on the Europe server. Requests used `query.resource.info`, signed with the documented rule; the `Keyid` must keep its console `K.` prefix, otherwise the platform returns code 106.
@@ -124,7 +130,9 @@ Knowing the identifier family Aqara actually uses for rotary input allowed the a
 
 ## Read-only diagnostic plan
 
-[Issue #2](https://github.com/ergo5/home-assistant-aqara-touchscreen-dial-v1-eu/issues/2) has a HomeKit entity baseline. The owner confirmed that the dial has no control target assigned in Aqara Home. The native-control trial is pending a compatible target and an authorized observation point. With the current configuration, a turn only tests behaviour in the absence of an assigned target. Device tests, configuration changes and capture on the owner's LAN require authorization.
+The following procedure can test firmware findings and community observations. A reproducible local event carrying direction would reopen the integration decision. [Revisit criteria](../research/2026-12-14-local-rotary-decision.md#when-to-revisit)
+
+[Issue #2](https://github.com/ergo5/home-assistant-aqara-touchscreen-dial-v1-eu/issues/2) has a HomeKit entity baseline. The owner confirmed that the dial has no control target assigned in Aqara Home. An assigned-target trial would require a compatible target and an authorized observation point. With the current configuration, a turn only tests behaviour in the absence of an assigned target. Device tests, configuration changes and capture on the owner's LAN require authorization.
 
 **Control trial without an assigned target.** With owner authorization, start in the middle of the panel's settings list. Record 30 seconds idle, then make three pairs of single steps in opposite directions, spacing turns by at least three seconds. Record the row change after each step. If the screen permits it, repeat the same navigation by touch. Keep the menu open without selecting or changing a setting. Compare any available local reports with the action times. This checks whether the panel exposes the input independently of a controlled device. A silent menu trial leaves target-specific commands open. [Internal event trace](../research/2026-12-13-firmware-lan-trace.md#signed-input-in-the-panel-interface)
 
@@ -191,6 +199,8 @@ The owner authorized one bounded passive capture on the router-side client bridg
 A separate [background control](../research/2026-12-13-live-capture-port-analysis.md#background-control) was inconclusive. The first interval lost its totals to a counter error. The short retry did not confirm traffic visibility. Check for the periodic UDP traffic before the next authorized trial.
 
 ## Feasibility gate
+
+The current decision is to hold development. A future documented interface or reproducible direction-bearing event under the original conditions could reopen this gate. [Support confirmation and decision](../research/2026-12-14-local-rotary-decision.md)
 
 Select a transport only after observing repeatable local messages that distinguish clockwise and counterclockwise turns. Record available button events. If a candidate produces those events, verify startup and reconnect in an owner-authorized isolated setup without internet or an additional Aqara hub. Record setup prerequisites and which actions work offline. [Issue #3](https://github.com/ergo5/home-assistant-aqara-touchscreen-dial-v1-eu/issues/3)
 

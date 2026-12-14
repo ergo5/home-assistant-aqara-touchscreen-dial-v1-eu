@@ -2,6 +2,8 @@
 
 Record dated observations, exact model/firmware, source links, methods and sanitized results here. Separate confirmed facts from hypotheses. Do not upload proprietary firmware, unredacted captures, secrets or private network details.
 
+- [2026-12-14 — local rotary feasibility decision and Aqara reply](2026-12-14-local-rotary-decision.md)
+- [2026-12-14 — ResourceSpace and click reports](2026-12-14-resource-space.md)
 - [2026-12-12 — local service reconnaissance](2026-12-12-service-reconnaissance.md) — port surface, ARP behaviour, LANLink probe results, HA-session observation and next decode routes.
 - [2026-12-13 — firmware control comparison](2026-12-13-firmware-control-comparison.md) — checked Dial V1 and non-dial Panel Switch S100 images; records shared rotation-related strings and the unavailable Smart Knob H1 binary.
 - [2026-12-13 — firmware rotation trace](2026-12-13-firmware-lan-trace.md) — signed input inside the panel interface, lighting profiles and the limits of the generic resource mappings.

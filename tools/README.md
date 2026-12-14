@@ -67,3 +67,15 @@ a configuration file.
 | LAN names | 5 | Compares two recognized labels and three controls. No packets are constructed. |
 
 [Resource and routing cases](../research/2026-12-14-panel-target-routing.md#offline-control) · [Configuration and LAN name cases](../research/2026-12-14-panel-configuration.md#offline-controls)
+
+## Check resource updates and switch clicks
+
+Use Python 3.10+ and Unicorn 2.1.4 with the verified executables from the archives above. Each command checks the input's SHA-256 before emulating selected instructions locally.
+
+```sh
+python3 tools/check_resource_space.py /path/to/dial/bin/ha_driven
+python3 tools/check_resource_space.py /path/to/s100/bin/ha_driven
+python3 tools/check_click_resources.py /path/to/dial/bin/sysservice
+```
+
+The first two runs each check 22 cases, from a synthetic resource update through the DeviceControl recipient filter. The third checks the IDs and integer values prepared by the Dial's switch-click handler in 28 cases. These checks stop before delivery. [Results and limits](../research/2026-12-14-resource-space.md#offline-checks)
