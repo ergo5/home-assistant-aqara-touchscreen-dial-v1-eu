@@ -82,6 +82,12 @@ The archive revision has Smart Knob H1 (`lumi.switch.rkna01`) model and release 
 
 The light screen and its switch icon share a target setter. The archived programs route the command through ubus and a Unix-domain socket to `ha_master`. The source markers `45` and `trg=3` occur in the common action formatter. They cannot distinguish turns from taps. One branch wraps the target action in `20.5.85`. The trace establishes neither an external subscription to this resource nor a rotary event. [Command path and control case](../research/2026-12-13-panel-command-path.md), [Offline formatter check](../tools/README.md#check-how-the-panel-labels-a-control-action)
 
+### Target routing in the panel (2026-12-14)
+
+In the archived EU `1.2.4_0018` build, `ha_driven` unpacks `20.5.85` into a target ID, resource and value. The Dial V1 and the non-dial S100 both select device control for this ID. Eight dispatch cases and six routing cases passed on each build. On the Dial, a matching non-group `subscribe` record with a nonempty `pid` can lead to a CoAP over UDP write to a peer. Other paths lead to agent or cloud handling. Runtime delivery and a hub-free event source for Home Assistant remain unverified. [Routing evidence and offline check](../research/2026-12-14-panel-target-routing.md)
+
+For a light already assigned to a panel, compare the target reports from turns and an icon tap. The outer ID may disappear during local processing. The unassigned panel can still support the settings-list comparison, which tests a separate question about navigation. [Observation plan](../research/2026-12-14-panel-target-routing.md#what-to-measure-next)
+
 ### Aqara Open Platform resource catalogue (2026-12-13)
 
 The owner registered a developer account and authorized the project against their own Aqara account for a read-only catalogue lookup on the Europe server. Requests used `query.resource.info`, signed with the documented rule; the `Keyid` must keep its console `K.` prefix, otherwise the platform returns code 106.

@@ -41,3 +41,23 @@ python3 tools/check_dial_source.py /path/to/bin/sysservice
 
 Expect `Panel source formatter: 4 synthetic cases passed`. A different executable
 fails the hash check. [Source attribution and limits](../research/2026-12-13-panel-command-path.md#what-the-source-identifies)
+
+## Compare the two panels' resource dispatchers
+
+Use Python 3.10+ and Unicorn 2.1.4 with an authorized local copy of
+`bin/ha_driven` from either [verified archive](../research/2026-12-13-firmware-control-comparison.md#verified-images).
+Keep the binaries outside the repository. The check verifies the file hash
+and runs two isolated sets of comparisons. The first starts after source
+parsing and stops before the chosen handler. The second starts with a
+matching non-group subject and stops before any delivery call. It uses
+synthetic records, string comparisons and a substitute local identifier.
+It needs no device, pairing data or network.
+
+```sh
+python3 tools/check_panel_dispatch.py /path/to/dial/bin/ha_driven
+python3 tools/check_panel_dispatch.py /path/to/s100/bin/ha_driven
+```
+
+Each run should report eight passing dispatch cases and six passing routing
+cases. Only `20.5.85` should select `devControl` in the first set.
+[Cases and interpretation](../research/2026-12-14-panel-target-routing.md#offline-control)

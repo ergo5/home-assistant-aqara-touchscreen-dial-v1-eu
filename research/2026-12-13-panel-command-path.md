@@ -50,7 +50,7 @@ Both strings have source field `45` and trigger `3`. The bulb report has an extr
 
 At `0x2ae38a`, the handler tests the target ID. A nonzero result takes a path that includes a separate case for `8.0.2282` and a general write at `0x2ae5f4`. On a zero result, the handler packages the target ID, original resource name and value, then supplies `20.5.85` at `0x2ae59c` to the call at `0x2ae5a6`. This branch builds an `auto.report` message at `0x82dce`. Its report name is `/lumi/res/report/attr` at `0x82e2c`. The resource wrapper is conditional and carries a target action. No evidence ties it specifically to rotation, an exposed MQTT topic or a LAN subscription. The [162 configuration files](2026-12-13-firmware-lan-trace.md#image-and-method) contain no literal `20.5.85`.
 
-**Next discriminating observation.** Where an authorized controller already exposes target reports, compare a switch-icon tap and a turn on the same assigned light. Record the source, target resource and value separately. If `20.5.85` is visible, check whether it contains the same target and change. For an unassigned unit, the [settings-list control](../docs/research-handoff.md#read-only-diagnostic-plan) remains independent of target writes.
+**Follow-up, 2026-12-14.** The [target routing trace](2026-12-14-panel-target-routing.md) found a consumer of `20.5.85` in `ha_driven` and a conditional CoAP over UDP write. Compare the target resource and value across gestures even when the outer ID is absent. For an unassigned unit, the [settings-list control](../docs/research-handoff.md#read-only-diagnostic-plan) remains independent of target writes.
 
 ## Reproduction and limits
 
