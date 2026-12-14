@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Coordinated disclosure: full details of the vendor maintenance interface found on
+# the accessory are kept out of the public record until Aqara has a patch. See
+# research/README.md for the summary and the embargo note.
+research/embargo/

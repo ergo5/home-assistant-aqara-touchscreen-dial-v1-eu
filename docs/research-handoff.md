@@ -10,7 +10,7 @@ The 2026-12-12 review for [issue #1](https://github.com/ergo5/home-assistant-aqa
 | EAN | Distributor listing for `AK140EUW01` gives `6975833357482`. | [Aqara Benelux listing](https://aqarabenelux.com/Aqara-Touchscreen-Dial-V1/AK140EUW01) |
 | Aqara model ID | The iOS Device Control SDK lists Touchscreen Dial V1 as `lumi.switch.acn053`. The Android list calls the same ID Starry Knob V1. | [iOS device list](https://opendoc.aqara.cn/en/docs/SDKDevelopment/IOSDevelopmentGuide/Equipmentcontrol/DeviceControlSDKSupportedDeviceList.html), [Android device list](https://opendoc.aqara.com/en/docs/SDKDevelopment/AndroidDevelopmentGuide/Equipmentcontrol/DeviceControlSDKSupportedDeviceList.html) |
 | HomeKit-reported model | The owner's HA device page displays `XNMB11LM`. Aqara's mainland China manual uses that identifier for the Starry Knob V1. The physical label and SKU of the observed unit remain unconfirmed. | Owner's HA device page, [Aqara mainland China manual](https://static-resource.aqara.com/temp/%E7%B9%81%E6%98%9F%E5%A6%99%E6%8E%A7%E6%97%8B%E9%92%AEV1%E8%AF%B4%E6%98%8E%E4%B9%A6_1718594255132.pdf#page=7) |
-| Firmware | HA displays software `1.2.4` and hardware `1.0`. The earlier reported build `1.2.4_0018` is listed for the EU in the community archive, dated 2026-09-21. The full build on the observed unit remains unconfirmed. | Owner's HA device page, [Archived release record](https://github.com/absent42/Aqara-Firmware-Archive/blob/5b20215448a7a27270c17bd9a70cf249ebc0f172/Touchscreen%20Dial%20V1/lumi.switch.acn053/1.2.4_0018/release.json) |
+| Firmware | HA displays software `1.2.4` and hardware `1.0`. The accessory's own hidden `Software Number` characteristic reports the full build as `1.2.0_0006.0021`, which is **older than every archived EU release** (`1.2.3_0002`, `1.2.4_0016`, `1.2.4_0017`, `1.2.4_0018`). The offline image work below therefore describes a newer build than the installed one. | Owner's HA device page, [hidden-services record](../research/2026-12-14-homekit-hidden-services.md), [Archived release record](https://github.com/absent42/Aqara-Firmware-Archive/blob/5b20215448a7a27270c17bd9a70cf249ebc0f172/Touchscreen%20Dial%20V1/lumi.switch.acn053/1.2.4_0018/release.json) |
 
 On 2026-12-12 the owner confirmed HomeKit Device as the dial's sole integration in Home Assistant. The device page showed two switches, six button event entities, temperature and humidity sensors, and the Identify diagnostic control. One button displayed a recorded single press. The page showed no rotary entity. This observation covers the visible entity inventory on the existing pairing.
 
@@ -21,7 +21,7 @@ The Zigbee2MQTT Display Switch V1 EU issue and its converters identify `lumi.swi
 | Interface | What the sources establish | What remains open for the dial |
 | --- | --- | --- |
 | Wi-Fi and Bluetooth | The EU manual documents 2.4/5 GHz Wi-Fi and Aqara Home's Bluetooth-assisted MagicPair onboarding. Aqara advertises standalone Wi-Fi operation. [EU manual](https://cdn.shopify.com/s/files/1/0710/9220/7830/files/V1_EN.pdf?v=1737544531), [Aqara EU store](https://eu.aqara.com/products/aqara-touchscreen-dial-v1) | A documented Bluetooth runtime event service and a direct Aqara LAN event API for this model remain unverified. |
-| HomeKit over IP | Aqara's FAQ specifies two wired switches and six wireless mini switches over HomeKit for the wall version. The owner's HA page shows those controls plus temperature and humidity. [Aqara EU store FAQ](https://eu.aqara.com/products/aqara-touchscreen-dial-v1), [HA HomeKit Device](https://www.home-assistant.io/integrations/homekit_controller/) | The product sheet excludes rotation from third-party systems. The observed HA inventory agrees with that limit. [EU product sheet, footnote 3](https://manuals.plus/m/02274cf6d3c72dfc68c2dbc2a0bf1bff655e6a8d27cdb2176d8dc79aa2a38c46.pdf#page=2) |
+| HomeKit over IP | Aqara's FAQ specifies two wired switches and six wireless mini switches over HomeKit for the wall version. The owner's HA page shows those controls plus temperature and humidity. [Aqara EU store FAQ](https://eu.aqara.com/products/aqara-touchscreen-dial-v1), [HA HomeKit Device](https://www.home-assistant.io/integrations/homekit_controller/) | The product sheet excludes rotation from third-party systems, and the full published characteristic list — including Hidden services — now confirms it: **the accessory exposes no rotary characteristic at all**. The same list found an undocumented vendor firmware-update control point, reported to the vendor and withheld pending coordinated disclosure. [Hidden services](../research/2026-12-14-homekit-hidden-services.md) [EU product sheet, footnote 3](https://manuals.plus/m/02274cf6d3c72dfc68c2dbc2a0bf1bff655e6a8d27cdb2176d8dc79aa2a38c46.pdf#page=2) |
 | Matter | Aqara's EU manual mentions Matter. The CSA ledger has a same-name record for part `SK015`, VID/PID `4447/4256` (`0x115F/0x10A0`). Its version index returned HTTP 404. The `acn053` archive model record has an empty Matter PID field. [EU manual](https://cdn.shopify.com/s/files/1/0710/9220/7830/files/V1_EN.pdf?v=1737544531), [CSA model record](https://on.dcl.csa-iot.org/dcl/model/models/4447/4256), [CSA version index](https://on.dcl.csa-iot.org/dcl/model/versions/4447/4256), [Archive model record](https://github.com/absent42/Aqara-Firmware-Archive/blob/5b20215448a7a27270c17bd9a70cf249ebc0f172/Touchscreen%20Dial%20V1/lumi.switch.acn053/model.json) | A link from `SK015` to `DS-K01D` on firmware `1.2.4_0018` remains unverified. Native commissioning, bridge exposure and rotary events remain unverified for this model. |
 | Zigbee | The EU manual and the store's summary specs list Zigbee/IEEE 802.15.4. The store's detailed specs list Wi-Fi and Bluetooth, and its FAQ describes a hub for configuring other Aqara Zigbee devices. The EU manual's onboarding steps cover Aqara Home over Wi-Fi. [EU manual](https://cdn.shopify.com/s/files/1/0710/9220/7830/files/V1_EN.pdf?v=1737544531), [Aqara EU store](https://eu.aqara.com/products/aqara-touchscreen-dial-v1) | A supported coordinator-joining mode and exact-model Zigbee2MQTT definition or ZHA quirk remain unverified. The Zigbee listing alone leaves the pairing mode unresolved. |
 | Aqara LANLink | The community integration has an exact-model catalogue entry. Version `0.5.4` maps two on/off traits, three electrical measurements and six button-event traits. Its architecture documents cloud calls at setup, startup and tunnel reconnect. It supports hub relay for some Wi-Fi devices, and its config flow also recognizes standalone tunnel hosts. [Manifest](https://github.com/absent42/Aqara-LANLink/blob/4f972bb1899e0bf0fd351e7ab3aceea7dc66b016/custom_components/aqara_lanlink/manifest.json), [Model data](https://github.com/absent42/Aqara-LANLink/blob/4f972bb1899e0bf0fd351e7ab3aceea7dc66b016/custom_components/aqara_lanlink/device/models/switch_acn053/data.json), [Architecture](https://github.com/absent42/Aqara-LANLink/blob/4f972bb1899e0bf0fd351e7ab3aceea7dc66b016/docs/architecture.md), [Config flow](https://github.com/absent42/Aqara-LANLink/blob/4f972bb1899e0bf0fd351e7ab3aceea7dc66b016/custom_components/aqara_lanlink/config_flow.py) | Direct tunnel hosting by the Dial V1 EU is unverified. The cloud calls leave the project's offline startup and recovery criteria unmet for the documented integration. |
@@ -167,6 +167,64 @@ The capture established periodic traffic. Association between a native rotary ac
 A full extraction of the checksum-verified Dial V1 image found no decimal strings `22350` or `22352`. Raw binary matches were common false positives: for example, `22352` appears as the low half of ARM address-building instructions in `ha_master`, paired with `movt` to point into `.rodata`, not as a standalone port. `ha_lanbox` contains `_aqara-setup._tcp.` and generic TCP listener code using runtime `ha_port`/`ev_port` properties; `fw_manager.sh` starts both `ha_lanbox` and `ha_master`. This makes `ha_lanbox` a candidate for a dynamic listener, but no value in the image maps it to either observed port. `ha_master` contains HomeKit server state and socket calls, but no exact port-to-process mapping was recovered. `ha_driven` documents UDP multicast port `10008`, consistent with the periodic multicast seen in capture. [Detailed offline scan and limits](../research/2026-12-13-live-capture-port-analysis.md)
 
 The owner authorized one bounded passive capture on the router-side client bridge while operating the unconfigured dial. It used `tcpdump -p` with a 64-byte snapshot and wrote only to `/dev/null`; no payload or capture file was retained, and no configuration changed. The capture showed periodic DNS and multicast background traffic and an external TCP flow on port `11121` with recurring 220-/302-byte payloads. In the capture where the owner placed counterclockwise turns at approximately 19:38, a single 341-byte payload appeared at 19:38:02 and received a 55-byte response. This is a timing correlation only: the flow is encrypted/undecoded, the service is unidentified, and a later capture did not reproduce the packet; action timing in that repeat was not confirmed. No local rotation event has been demonstrated. See the [field record](../research/2026-12-13-live-capture-port-analysis.md).
+
+## Property service protocol and port attribution (2026-12-14)
+
+The remaining network route to a shell was tested offline: the image was used as
+an ARM sysroot and `bin/agetprop`, `bin/asetprop` and `bin/property_service` were
+run under `qemu-arm-static` in a private mount namespace. No device or LAN traffic
+was involved.
+
+The property protocol is plain text over an **abstract** Unix socket named
+`property_service`: `GET <name>`, `SET <name> <type> <value>`, `DUMP`, answered
+with `ACK`/`NAK` and pushing `CHG` events. The server binds no routable socket:
+under emulation it creates only `AF_UNIX` for the service interface and one
+`AF_INET` datagram socket bound to `127.0.0.1:0` used to broadcast to
+`127.255.255.255`, and the port it names in `ro.sys.prop_port` is randomized at
+start (observed `55389`). The property service is therefore not reachable from
+the LAN and is not one of the two silent listeners.
+
+A scan of every Thumb immediate in every executable in the image found neither
+`22350`/`22352` nor their `htons` forms, so the ports are not compiled in. The
+listener code that matches the observed accept-then-silent behaviour belongs to
+`bin/ha_master`, which contains the LAN stub sources (`lanstub/lan_agent.cpp`,
+`lanstub/lan_central.cpp`, `lanstub/lan_task.cpp`) and takes its ports from
+`persist.app.station_port` and `persist.app.station_alive_port`, with the
+handshake done by an ECDH actor also present in `bin/ha_lanbox`. Attribution is
+by elimination and by code presence, not by a decoded frame: the two listeners are
+the panel's Aqara Home station links, ECDH-guarded. **A shell over the LAN is
+still not reachable on the shipped unit.** Details and reproduction commands are
+in the [protocol record](../research/2026-12-14-property-service-protocol.md).
+
+## Hidden HomeKit services and the installed build (2026-12-14)
+
+The accessory database Home Assistant already stores was read with `jq` through
+the hypervisor guest agent. The device was not contacted and pairing material was
+not extracted.
+
+The published database contains 17 services. Home Assistant maps 15 of them and
+the two remaining Aqara services carry the Hidden flag on every characteristic,
+so they were previously unknown. They are vendor maintenance and account-binding
+interfaces: software version and platform selection, scene execution, and account
+binding fields. One of them exposes a writable firmware-update control point.
+
+Two conclusions follow. First, **the HomeKit transport publishes no rotary
+characteristic of any kind**, which closes the "Home Assistant hides a rotary
+service" hypothesis against the complete list rather than the mapped subset.
+Second, the accessory's own firmware-update entry point is reachable from any
+paired HomeKit controller, and the device-side path behind it does not appear to
+perform the integrity check its naming suggests. The field inventory, permissions
+and the reverse-engineered code path are **withheld pending coordinated
+disclosure**; they are kept in a local embargoed note (`research/embargo/`,
+excluded by `.gitignore`) and reported to the vendor. Nothing on that interface
+was exercised and no write was attempted. See the
+[published record](../research/2026-12-14-homekit-hidden-services.md).
+
+The same read settles roadmap issue #1: `Software Number` reports the installed
+build as **`1.2.0_0006.0021`**, which is older than the `1.2.4_0018` archive used
+for all offline firmware work. Everything derived from that image — including the
+serial console procedure and the `post_init.sh` hook — has to be re-checked against
+the installed build before it is applied.
 
 ## Feasibility gate
 
