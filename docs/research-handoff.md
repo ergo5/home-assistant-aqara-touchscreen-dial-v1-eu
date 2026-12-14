@@ -86,6 +86,8 @@ The light screen and its switch icon share a target setter. The archived program
 
 In the archived EU `1.2.4_0018` build, `ha_driven` unpacks `20.5.85` into a target ID, resource and value. The Dial V1 and the non-dial S100 both select device control for this ID. Eight dispatch cases and six routing cases passed on each build. On the Dial, a matching non-group `subscribe` record with a nonempty `pid` can lead to a CoAP over UDP write to a peer. Other paths lead to agent or cloud handling. Runtime delivery and a hub-free event source for Home Assistant remain unverified. [Routing evidence and offline check](../research/2026-12-14-panel-target-routing.md)
 
+The Dial can save and load panel configuration records in `device_control.conf`. Neither archived SquashFS image includes this file. The archives cannot establish the installed panel's current routes. [Configuration trace](../research/2026-12-14-panel-target-routing.md#where-the-records-come-from)
+
 For a light already assigned to a panel, compare the target reports from turns and an icon tap. The outer ID may disappear during local processing. The unassigned panel can still support the settings-list comparison, which tests a separate question about navigation. [Observation plan](../research/2026-12-14-panel-target-routing.md#what-to-measure-next)
 
 ### Aqara Open Platform resource catalogue (2026-12-13)

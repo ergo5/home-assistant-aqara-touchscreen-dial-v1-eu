@@ -17,6 +17,18 @@ Follow the [target-dependent branch in `ha_master`](2026-12-13-panel-command-pat
 | Receive a report | In `bin/ha_driven`, the registration at `0x9ff04` and `ToLocalMessage` at `0xa817a` refer to `auto.report`. The report builder at `0xafa18` loads the `OpResReportAttr` table at `0xafbda`. Its execute method at `0xaac2c` iterates the resources and calls `0xd4ec8` at `0xaae26`. |
 | Select the action | After parsing the source, the dispatcher compares the name with `20.5.85` at `0xd4f0a–0xd4f14`. Equality leads to the call at `0xd4f20`. The selected `devControl` method at `0xcef28` reads the nested `did`, `res_name` and `value` at `0xcefec`, `0xcf022` and `0xcf054`. |
 
+## Where the records come from
+
+The Dial can load saved records at startup and persist changes after panel configuration. **The archive cannot tell us which records exist on an installed panel.** Both `ha_driven` binaries contain the filename `device_control.conf`. Neither archived SquashFS filesystem includes a file with that name. To repeat the inventory check, list the [verified images](#offline-control) with `unsquashfs -ls -o OFFSET IMAGE` and compare the final path component exactly.
+
+| Dial code path | Static evidence |
+| --- | --- |
+| Resolve the filename | The `Config` constructor at `0x17a40` installs the table at `0xea580`. Slot `+0x38` points to `0x17d80`, which appends `device_control.conf` at `0x17dac–0x17db2`. |
+| Read on initialization | `LanUdp` initialization calls `0xd25bc` at `0x9410a`, reaching `0xce588`. The loader resolves the name at `0xce5be–0xce5c0`, checks for the file at `0xce5c6` and can read it at `0xce5fa`. A missing file returns before record parsing. |
+| Save after configuration | `OpPanelConfig` has an execute entry at `0xf8eac` pointing to `0xa98d8`. It calls `0xd406c`, which checks operations including `add_subscribe` and `del_subscribe`. After processing records it can call `0xd105c` at `0xd44e0`. That routine resolves the same filename at `0xd183e–0xd1840`, serializes the data and invokes the file writer at `0xd186c`. |
+
+This separates panel configuration from the action report. A saved record could affect later writes. We have no evidence here of a supported third-party configuration method or of which controller can populate a record. No file on a running panel was read or changed.
+
 ## Which route can carry the write?
 
 `devControl` looks up records at `0xcf088`. The record parser reads `subjectId`, `pid`, `rid`, `type` and `funcType` at `0xce892`, `0xce8e6`, `0xce938`, `0xce9dc` and `0xcea80`. The assignments at `0xcebae–0xcebf0` put these fields at offsets `+0x28`, `+0x88`, `+0x58`, `+0x40` and `+0xb8` respectively.
