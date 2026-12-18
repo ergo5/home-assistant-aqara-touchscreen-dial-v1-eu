@@ -57,15 +57,18 @@ Consequences:
   deliberately reduced view of the device, and the absence of rotation is a product
   decision rather than a mapping gap.
 
-## Installed build differs from the analysed image
+## Installed build matches the analysed image's version string
 
-Correction, added after the owner updated the unit: the Aqara app now shows the
-installed build as **`1.2.4_0018`**, the image analysed offline. The `Software
-Correction from the live read of 2026-12-14: the accessory reports
-`Software Number` as **`1.2.4_0018`**, so the stored `1.2.0_0006.0021` was purely
-a stale cache and the HomeKit view has moved on with the app update. The HomeKit
-`Firmware Revision` value `1.2.4` does not identify a build on its own, which is
-why the app string is the reference.
+After the owner updated the unit, the Aqara app showed the installed build as
+**`1.2.4_0018`**, the image analysed offline. A direct live read on 2026-12-14
+also returned `Software Number` as **`1.2.4_0018`**, so the stored
+`1.2.0_0006.0021` was a stale cache rather than the installed version. The
+HomeKit `Firmware Revision` value `1.2.4` does not identify a build on its own.
+The running binary was not checksum-verified against the archive.
+
+On 2026-12-18 the stored accessory record still held the old value. A new direct
+connection timed out before any characteristic read, so it did not provide a
+fresh build observation. See the [build-view recheck](2026-12-18-serial-post-init-recheck.md#homekit-build-view-check).
 
 ## The hidden services in full
 
@@ -91,7 +94,7 @@ Service 18, `F49132D1-12DF-4119-87D3-A93E8D68531E`:
 | IID | Characteristic | Format | Permissions | Observed |
 | --- | --- | --- | --- | --- |
 | 1179650 | Country Domain | string | read, **write**, hidden | empty |
-| 1179651 | Lumi Did | string | read, hidden | `lumi1.54ef4474aa79` (read live) |
+| 1179651 | Lumi Did | string | read, hidden | `lumi1.<redacted>` (read live) |
 | 1179652 | Lumi Bindkey | string | **write**, hidden | unset |
 | 1179653 | Lumi Bindstate | bool | read, hidden | `true` |
 | 1179654 | Selected Lumi Bindtype | uint8 (0…5) | read, hidden | `1` |
@@ -233,8 +236,8 @@ the A/B slots and on the Aqara app, not on the device validating the image.
 ## First live write test (2026-12-14)
 
 Four writes were made to `Software New URL` with a plain HTTP server on the
-hypervisor (`192.168.70.6:8899`), serving random bytes so nothing could unpack
-even if a burn were reached.
+hypervisor (LAN address and port redacted), serving random bytes so nothing
+could unpack even if a burn were reached.
 
 | # | Payload | Result |
 | --- | --- | --- |
@@ -257,14 +260,14 @@ Reading of the sequence:
   `sys.matter_dfu_pending` is set (`0x2b4d40`, both reported as vendor `3004`),
   while a setter-level error does surface, as attempt 4 proves;
 - so after an aborted attempt the unit appears to hold state that blocks further
-  attempts. `sys.matter_dfu_pending` is a `sys.*` property, which a reboot clears;
-  `persist.app.dfu_pending` survives one. No way to clear either was found from
-  the HomeKit side.
+  attempts. `sys.matter_dfu_pending` is a `sys.*` property, so a reboot is
+  expected to clear it; `persist.app.dfu_pending` survives one. This recovery
+  remains unverified, and no way to clear either was found from the HomeKit side.
 
-One detail to re-check next time: the request arrived with source `192.168.70.6`,
-the server's own address, not the panel's `192.168.70.175`. Header capture was
-added afterwards and the attempt is worth repeating with a packet count, so the
-client address is not taken on trust.
+One detail to re-check next time: the logged request source was the server's own
+address rather than the panel's. Header capture was added afterwards and the
+attempt is worth repeating with a packet count, so the client address is not
+trusted. Both addresses are redacted here.
 
 ## Risk accepted by a test
 

@@ -7,21 +7,21 @@ Read-only session by the project assistant, run with owner authorization. Addres
 The assistant's own runtime reaches the home network, but every packet comes back reverse-path filtered, so a scanner there sees resets on *every* port and collects false negatives. A scan that actually counts ports has to run inside the same broadcast domain.
 
 - First legitimately authoritative run: the Proxmox host. All 65,535 ports, then nmap; result in the handoff table.
-- Jumphost the owner provided, VM 211 (`kali-wifi`): reached over SSH with the `openchamber-agent` key. It has no discovered MAC and no ICMP response, so a scan from it is blind — it is unusable as a scanning point without an ARP seed.
+- An owner-provided jumphost was reached over SSH. It had no discovered MAC and no ICMP response, so a scan from it was blind without an ARP seed. VM, key and address details are redacted here.
 
 ## ARP seed discovered by accident
 
-The dial ARPs for `192.168.70.10` (its Home Assistant) about twice a minute instead of keeping a neighbour entry. That is the one self-announcing signal left and it seeds the MAC (`54:ef:44:74:aa:79`, Lumi United Technology).
+The dial ARPs for its Home Assistant about twice a minute instead of keeping a neighbour entry. That is the one self-announcing signal left. Addresses and the MAC are redacted from this record.
 
-Good for a passive capture, useless for a scanner: with `arp_ignore=1` on the interface, a connect from `.170` cannot resolve a peer that never proactively advertises, so SYN probes from the jumphost are dropped at L2.
+Good for a passive capture, useless for a scanner: with `arp_ignore=1` on the interface, a connect from the jumphost could not resolve a peer that never proactively advertised, so SYN probes were dropped at L2.
 
-- Fix decided: give the jumphost a second address on the dial's L2 (`192.168.70.11/32`, `arp_ignore=1`, `arp_announce=2`, permanent neighbour entry), then use it as an explicit source in the scan and as the designated application address.
-- `192.168.70.11/32` already present on the jumphost (`ip addr add` answered `File exists`, likely another guest).
-- Permanent neighbour entry installed. A connect from `.170` then reached the service and passed the gate state machine far enough to get `HTTP/1.1 470 Connection Authorization Required`.
+- Fix decided: give the jumphost a second `/32` address on the dial's L2 (`arp_ignore=1`, `arp_announce=2`, permanent neighbour entry), then use it as an explicit source in the scan and as the designated application address.
+- The `/32` address was already present on the jumphost (`ip addr add` answered `File exists`, likely another guest).
+- A permanent neighbour entry was installed. A connect from the jumphost then reached the service and passed the gate state machine far enough to get `HTTP/1.1 470 Connection Authorization Required`.
 
 ## What an untrusted connection does
 
-From `.170`, the service cut the connection immediately after the `470`. No banner, no body, no hint of the expected session.
+From the same untrusted source, the service cut the connection immediately after the `470`. No banner, no body, no hint of the expected session.
 
 The Home Assistant session on that port does not carry cleartext either: request 116 bytes with trailing zeros, response an exact 255 bytes, every 60 s. The session secret is what the `470` is waiting for, so the gate can only be opened from inside the HA process or by replaying its session.
 

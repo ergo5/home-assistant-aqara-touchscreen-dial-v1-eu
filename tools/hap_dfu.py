@@ -5,6 +5,8 @@ Runs inside the Home Assistant container; reads the pairing from the config
 entry HA already holds and talks to the panel itself. No new pairing is needed
 and Home Assistant's own connection is left alone.
 
+Set AQARA_HAP_TITLE to the owner's HomeKit config-entry title before use.
+
 Modes:
 
     hap_dfu.py read                 # Software New Status/Number/Lumi Did
@@ -28,13 +30,14 @@ clears it.
 """
 import asyncio
 import json
+import os
 import sys
 
 from aiohomekit.characteristic_cache import CharacteristicCacheMemory
 from aiohomekit.controller.ip.controller import IpController
 
 CONFIG = "/config/.storage/core.config_entries"
-TITLE = "Aqara-Panel-AA79"
+TITLE = os.environ.get("AQARA_HAP_TITLE")
 
 STATUS = (1, 1114123)
 URL = (1, 1114124)
@@ -44,6 +47,8 @@ DID = (1, 1179651)
 
 
 def pairing_data():
+    if not TITLE:
+        raise SystemExit("set AQARA_HAP_TITLE to the HomeKit config-entry title")
     entries = json.load(open(CONFIG))["data"]["entries"]
     for entry in entries:
         if entry.get("domain") == "homekit_controller" and entry.get("title") == TITLE:

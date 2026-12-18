@@ -103,9 +103,11 @@ The aim of this phase was a network path to `telnetd` without opening the unit.
 - Property service: local only, no LAN listener, no `SET` from the network.
 - Station listeners: ECDH-guarded, framing not reproduced from the public LANLink
   primitives, so no demonstrated write path.
-- HomeKit: the reachable interface does carry a firmware-update control point, see
-  [the hidden-services record](2026-12-14-homekit-hidden-services.md). That is now
-  the only unexplored network route, and it is a disclosure question first.
+- HomeKit: the reachable interface carries a firmware-update control point, see
+  [the hidden-services record](2026-12-14-homekit-hidden-services.md). That path
+  has since been exercised with a wrong-checksum transfer and is no longer an
+  unexplored route; it remains the only demonstrated network write path in this
+  research, not a demonstrated rotary-event transport.
 
 The route that is proven by public precedent on this platform remains the serial
 console plus the `/data/scripts/post_init.sh` hook.

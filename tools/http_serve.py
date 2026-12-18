@@ -2,17 +2,16 @@
 """Minimal fixed-address HTTP server for the dial's firmware-update fetch.
 
 Serves the current directory, logs every request and its headers to access.log,
-and binds one explicit LAN address so the URL handed to the device is stable.
+and binds the explicit LAN address supplied by the operator.
 
-    python3 http_serve.py            # edit the bind address below first
+    python3 http_serve.py <bind-address> [port]    # default port: 8899
 
 The dial fetches over plain HTTP with `Host`, `Connection: keep-alive` and
 `User-Agent: Aqara Hub/1.0.0`, and requires a `200`.
 """
+import argparse
 import http.server
 import socketserver
-
-BIND = ("192.168.70.6", 8899)
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -26,6 +25,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             f.write("log: " + (fmt % args) + "\n")
 
 
-socketserver.TCPServer.allow_reuse_address = True
-with socketserver.TCPServer(BIND, Handler) as httpd:
-    httpd.serve_forever()
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("bind_address", help="Explicit local LAN address to bind")
+    parser.add_argument("port", type=int, nargs="?", default=8899)
+    args = parser.parse_args()
+
+    socketserver.TCPServer.allow_reuse_address = True
+    with socketserver.TCPServer((args.bind_address, args.port), Handler) as httpd:
+        httpd.serve_forever()
+
+
+if __name__ == "__main__":
+    main()
