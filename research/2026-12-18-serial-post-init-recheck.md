@@ -119,11 +119,13 @@ refreshed itself.
 
 A subsequent direct read through the existing pairing, using the same
 `tools/hap_dfu.py read` mode that previously succeeded, timed out after 10
-seconds while connecting. No characteristic read or write completed and no
-retry was attempted. This does not supersede the successful live reading of
-`1.2.4_0018` on 2026-12-14, but it also does not constitute a fresh
-confirmation on 2026-12-18. The stale stored value must not be used as the
-installed-build reference.
+seconds while connecting. After the owner reported that the panel had already
+been rebooted, a second read-only attempt also timed out while connecting. No
+characteristic read or write completed in either attempt, and no DFU write was
+attempted. These failures do not supersede the successful live reading of
+`1.2.4_0018` on 2026-12-14, but they do not constitute fresh confirmations on
+2026-12-18. The stale stored value must not be used as the installed-build
+reference.
 
 ## Decision and hardware gates
 

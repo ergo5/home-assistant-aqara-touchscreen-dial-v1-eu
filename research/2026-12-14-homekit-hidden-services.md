@@ -290,8 +290,10 @@ brick means RMA or a later serial session.
   side effects are unknown.
 - The exact `sDev` key names and their types are still open; only the flat form has
   been exercised.
-- The busy state after an aborted attempt was not cleared, so the guard reading is
-  an inference from the code, not an observed error code. A reboot is the next
-  step, followed by a single instrumented repeat.
+- The busy state after an aborted attempt was not observed to clear, so the guard
+  reading is an inference from the code, not an observed error code. The owner
+  reported on 2026-12-18 that the panel had already been rebooted. Its effect on
+  the busy state remains unverified; a single instrumented repeat is the next
+  step and requires separate authorization for the DFU write.
 - Everything about the burn is still static analysis of `1.2.4_0018`; no reflash
   has been attempted.

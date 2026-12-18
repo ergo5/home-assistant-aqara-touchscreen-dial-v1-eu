@@ -267,9 +267,9 @@ opened with the pairing Home Assistant already holds. The flat JSON document is
 accepted and starts a transfer from a plain HTTP server; the app's `sDev` envelope
 is rejected. A 1 KB random file reached the device, nothing was flashed, and the
 unit then stopped accepting further attempts — the guards in the start routine, an
-inference from the code, not an observed error. A reboot is expected to clear that
-state, but this recovery was not verified and was unavailable in the evening
-session.
+inference from the code, not an observed error. The owner later reported on
+2026-12-18 that the panel had already been rebooted. Whether that cleared the
+busy state remains unverified until an authorized instrumented dry run.
 
 Two live reads also settled open points: `Software Number` is **`1.2.4_0018`**, so
 the stored `1.2.0_0006.0021` was only a stale cache. The live `Lumi Did` was also
