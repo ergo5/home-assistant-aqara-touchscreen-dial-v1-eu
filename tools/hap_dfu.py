@@ -25,8 +25,9 @@ else never reaches the burn. A wrong `firmwareMD5` stops after hashing, before
 any flash, which is what the dry run relies on.
 
 After an aborted attempt the device can keep a busy flag (`sys.matter_dfu_pending`
-or the object's own active flag) and silently ignores later writes; only a reboot
-clears it.
+or the object's own active flag) and silently ignore later writes. A reboot is
+expected to clear the non-persistent part, but its effect on the observed unit
+has not been verified.
 """
 import asyncio
 import json

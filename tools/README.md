@@ -13,7 +13,8 @@ change.
 | `mock_prop.py` | Stand-in `property_service` on the abstract Unix socket, to capture client frames. | same |
 | `run_emulated_service.sh` | Run an extracted daemon under `qemu-arm` in a private mount namespace and list the sockets it creates. | same |
 | `hap_dfu.py` | Talk HAP to the dial from inside the Home Assistant container with the pairing HA already holds: read the hidden software fields, write a firmware document, poll the status. | [Hidden services](../research/2026-12-14-homekit-hidden-services.md) |
-| `http_serve.py` | Fixed-address plain HTTP server with request and header logging, for the fetch the dial makes. | same |
+| `hap_dfu_dryrun.py` | Strictly gated single-attempt wrong-checksum runner with live DID/build checks and notification readback; no retry or reflash path. | [Dry-run preflight](../research/2026-12-19-dfu-dryrun-preflight.md) |
+| `http_serve.py` | Fixed-address plain HTTP server with UTC timestamps, request numbers and header logging, for the fetch the dial makes. | same |
 
 Prerequisites for the reverse-engineering helpers are binutils `objdump` built
 with ARM support, `qemu-arm-static`, `pyelftools` for `strrefs.py`, and root or
@@ -28,6 +29,29 @@ Authorization: any step that touches the device, the LAN or the vendor cloud is
 documented in [the diagnostic plan](../docs/research-handoff.md#read-only-diagnostic-plan)
 and needs the owner's explicit approval first. Reading a local firmware file is
 not authorization to copy that file into the repository.
+
+### Single wrong-checksum dry run
+
+Use `hap_dfu_dryrun.py` only after separate, explicit authorization for one DFU
+write. It requires the flat payload JSON and a log path, validates a fresh live
+DID/build read and refuses to write until the status subscription reads back
+`ev=1`:
+
+```sh
+AQARA_HAP_TITLE='<config-entry-title>' python3 tools/hap_dfu_dryrun.py \
+  /private/path/payload.json /config/tmp/dryrun.log --seconds 120
+```
+
+The authorized exchange has two HAP PUTs: the status subscription and one
+firmware document. An empty response to the latter is ambiguous; the HTTP GET
+count and status events are the transfer evidence, and zero GETs must not cause
+a retry. The server also logs `bytes_sent`, which does not independently prove
+receipt by the panel.
+
+The payload, DID and bind address stay outside the repository. The runner has
+no retry, reflash, reboot or unsubscribe path. See the [2026-12-19 preflight](../research/2026-12-19-dfu-dryrun-preflight.md)
+for the full gate list and the connectivity result that stopped that attempt
+before any write.
 
 ## Offline synthetic checks
 
